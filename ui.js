@@ -144,3 +144,9 @@ const _cs=castS;castS=function(i,hi){const g=G,before=new Set(mons()),r=_cs(i,hi
 // ปุ่มเต็มจอ: ให้หน้ากรอบ 16:9 เป็นคนขยาย
 if(parent!==window&&parent.goFS){const el=document.documentElement;el.requestFullscreen=el.webkitRequestFullscreen=()=>parent.goFS()}
 })();
+
+/* ย่อตัวหนังสือบนการ์ดเต็มใบให้พอดีช่อง */
+(()=>{const fit=()=>document.querySelectorAll('.big5.full>.bc-name,.big5.full>.bc-text').forEach(e=>{if(!e.clientHeight)return;e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize),min=f*(e.classList.contains('bc-name')?.6:.68);
+while(f>min&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1))e.style.fontSize=(f-=.5)+'px'});
+let q=0;const go=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;fit()})};
+new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',go);document.fonts&&document.fonts.ready.then(go)})();
