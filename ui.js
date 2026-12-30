@@ -2,14 +2,15 @@
 (()=>{
 // ---------- ข้อมูลการ์ดจาก data/cards.js ----------
 if(window.CARDS)for(const x of [...CARDS.m,...CARDS.s]){const c=BY[x.id];if(c)Object.assign(c,x);else{const o={...x,t:x.id[0]=='s'?'s':'m'};(o.t=='m'?M:S).push(o);ALL.push(o);BY[o.id]=o}}
-// ---------- รูปเคลื่อนไหว / รูปเวท ----------
-const load=(src,ok)=>{const i=new Image();i.onload=()=>ok(i);i.src=src};
-const AS={},AF={},SS={};
-(window.ANIM||[]).forEach((g,k)=>load(`assets/anim/sheet${k+1}.png`,()=>g.forEach((id,row)=>AS[id]={src:`assets/anim/sheet${k+1}.png`,row,rows:5})));
-M.filter(c=>c.r>=3).forEach(c=>load(`assets/anim/${c.id}.png`,i=>AF[c.id]={src:i.src,rows:c.s==4?4:3}));
-for(let k=1;k<=Math.ceil(S.length/25);k++)load(`assets/spells/sheet${k}.png`,()=>SS[k]=1);
-const sheetArt=c=>{if(c.t!='s')return'';const i=+c.id.slice(1),k=Math.floor(i/25)+1,n=i%25;return SS[k]?`<span class="spr" style="background-image:url(assets/spells/sheet${k}.png);background-position:${n%5*25}% ${(n/5|0)*25}%"></span>`:''};
-const _art=window.art;window.art=(c,lv)=>{if(c.t=='s')return sheetArt(c)||_art(c);const f=AF[c.id],a=f||AS[c.id];if(!a)return _art(c);const row=f?Math.min(lv||1,a.rows)-1:a.row;return `<span class="anim" style="background-image:url(${a.src});background-size:500% ${a.rows*100}%;background-position-y:${row/(a.rows-1)*100}%"></span>`};
+// ---------- รูปการ์ดเต็มใบ (assets/cardart) โหลดเมื่อจำเป็น ----------
+const EL=[[/เพลิง|อัคคี|ไฟ|สุริย|โลกันต์|นรก/,'fire'],[/น้ำแข็ง|หิมะ|ธารา|สมุทร|น้ำ/,'ice'],[/สายฟ้า|พายุ|วายุ/,'storm'],[/พิษ|ป่า|ฟื้น/,'nature'],[/เงา|มืด|มรณะ|อเวจี|มาร|เลือด|คำสาป/,'dark']];
+window.cardElem=c=>(EL.find(e=>e[0].test(c.n))||[0,'arcane'])[1];
+const WHERE={};for(const f in window.CARDART||{})CARDART[f].forEach((k,i)=>WHERE[k]=[f,i]);
+const SH={};
+const paint=(el,f,i)=>{el.classList.add('full');el.style.setProperty('background-image',`url("${SH[f].url}")`,'important');el.style.setProperty('background-position',`${i%5*25}% ${i>4?100:0}%`,'important');el.removeAttribute('data-cf')};
+const need=f=>{if(SH[f])return;const s=SH[f]={w:1};const go=k=>{const ex=['jpg','png','jpeg','webp'];if(k>=ex.length)return;const im=new Image(),url=`assets/cardart/${f}.${ex[k]}`;im.onload=()=>{s.url=url;document.querySelectorAll(`[data-cf^="${f}|"]`).forEach(el=>paint(el,f,+el.dataset.cf.split('|')[1]))};im.onerror=()=>go(k+1);im.src=url};go(0)};
+window.hydrate=root=>{const l=root.querySelectorAll?[...root.querySelectorAll('[data-cf]')]:[];if(root.matches&&root.matches('[data-cf]'))l.push(root);l.forEach(el=>{const[f,i]=el.dataset.cf.split('|');SH[f]&&SH[f].url?paint(el,f,+i):need(f)})};
+window.artOf=(c,lv)=>{const w=c.t=='m'?WHERE[lv>1?c.id+'@'+lv:c.id]||WHERE[c.id]:WHERE['s:'+cardElem(c)+':'+c.k];if(!w)return{cls:'',attr:''};const[f,i]=w;return SH[f]&&SH[f].url?{cls:'full',attr:`style="background-image:url('${SH[f].url}')!important;background-position:${i%5*25}% ${i>4?100:0}%!important"`}:{cls:'',attr:`data-cf="${f}|${i}"`}};
 // ---------- ไอคอนพิกเซล 8x8 ----------
 const ic=(rows,pal)=>{let o='';rows.forEach((r,y)=>[...r].forEach((v,x)=>{if(pal[v])o+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[v]}"/>`}));return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges">${o}</svg>`)};
 const P={k:'#1a0d08',w:'#f4f0e0',s:'#9fb2c8',g:'#ffcf4a',o:'#b9761d',r:'#e5483a',d:'#8c1d18',b:'#4aa8ff',n:'#1d5fb4',p:'#d45cff',v:'#6c2596',t:'#8a5a30'};
@@ -31,7 +32,7 @@ const EMO={'⚔️':'sword','⚔':'sword','🗡️':'sword','🗡':'sword','🛡
 const RE=new RegExp(Object.keys(EMO).sort((a,b)=>b.length-a.length).join('|'),'g');
 const iconify=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ls=[];while(w.nextNode()){const n=w.currentNode;RE.lastIndex=0;if(RE.test(n.nodeValue)&&!/^(OPTION|SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))ls.push(n)}
  ls.forEach(n=>{const s=document.createElement('span');s.innerHTML=n.nodeValue.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(RE,m=>I(EMO[m]));n.replaceWith(...s.childNodes)})};
-let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;iconify(document.body)})}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!=1||n.classList.contains('px-i'))return;iconify(n);hydrate(n)}))).observe(document.body,{childList:true,subtree:true});
 // ---------- เทมเพลตการ์ด ----------
 const ELM=[[/เพลิง|อัคคี|ไฟ|สุริย|โลกันต์/,'fire'],[/น้ำแข็ง|หิมะ|ธารา|สมุทร|น้ำ/,'ice'],[/สายฟ้า|พายุ|วายุ/,'storm'],[/พิษ|ป่า|ฟื้น/,'nature'],[/เงา|มืด|มรณะ|อเวจี|มาร|เลือด|คำสาป/,'dark']];
 const elm=c=>(ELM.find(e=>e[0].test(c.n))||[0,'arcane'])[1];
@@ -39,14 +40,14 @@ const TG={drain:'ศัตรูทั้งหมด',curse:'ศัตรูท
 const tg=c=>TG[c.k]||'ฝั่งเรา';window.spellTarget=tg;
 const SPI={burn:'🔥',drain:'🌩️',bolt:'⚡',heal:'💚',mendall:'💚',aura:'sword',guard:'shield',draw:'cards',curse:'🔮',poison:'☠️',mgain:'mana',mdrain:'mana'};
 const desc1=c=>String(desc(c)||'').replace(/\s*·\s*💧\d+\s*$/,'');
-const spArt=c=>{const s=sheetArt(c);if(s)return s;const e=SPI[c.k];return e&&IC[e]?I(e,'big'):`<span class="glyph">${e||c.e}</span>`};
+const spArt=c=>{const e=SPI[c.k];return e&&IC[e]?I(e,'big'):`<span class="glyph">${e||c.e}</span>`};
 const face=(c,n,m)=>{if(c.t=='m'){const lv=m?m.lv||1:1;return `<div class="uh"><span class="un">${c.n}</span><span class="st">${'★'.repeat(c.s)}</span></div>
 <div class="ua">${art(c,lv)}</div>
 <div class="us"><b>${I('sword')}${m?m.a:c.a}</b><b>${I('shield')}${m?m.d:c.d}</b><b>${I('heart')}${m?m.hp:c.h}</b></div>${m?`<div class="uhp"><i style="width:${Math.max(0,Math.min(100,m.hp/c.h*100))}%"></i></div>`:`<div class="ud">${desc1(c)}</div>`}
 <div class="ur">${RN[c.r]}${n!=null?' ×'+n:''}</div>`}
  return `<span class="cost">${X.cost(c)}</span><div class="uh"><span class="un">${c.n}</span></div><div class="ua">${spArt(c)}</div><div class="utg">เวท · ${tg(c)}</div><div class="ud">${desc1(c)}</div><div class="ur">${RN[c.r]}${n!=null?' ×'+n:''}</div>`};
 const ucls=c=>`cd uc ${c.t=='m'?'um':'us-s el-'+elm(c)} r${c.r}`;
-cardH=function(c,n,cls=''){return `<div class="${ucls(c)} ${cls}">${face(c,n)}</div>`};
+cardH=function(c,n,cls=''){const a=artOf(c,1);return `<div class="${ucls(c)} ${cls} ${a.cls}" ${a.attr}>${face(c,n)}</div>`};
 // ---------- ช่วงร่ายเวท ----------
 const held=()=>G&&G.hold>Date.now();
 const who=i=>i==0?'คุณ':G.pvp?(G.opn||'คู่ต่อสู้'):'บอท';
@@ -69,7 +70,7 @@ const capOf=p=>100+(p.capb||0);
 const chips=(p)=>p.sp.filter(s=>s.cont||s.c.k=='guard'||s.c.k=='aura').map(s=>`<span class="buff" title="${s.c.n}: ${desc1(s.c)}" onclick="showCard('${s.c.id}')">${spArt(s.c)}<b>${s.t}</b></span>`).join('')+(p.inv>0?`<span class="buff">${I('shield')}<b>${p.inv}</b></span>`:'')+(p.seal?'<span class="buff">ผนึกเวท</span>':'');
 const side=(pi)=>{const p=G.p[pi];return `<div class="who"><b class="nm">${pi?(G.pvp?(G.opn||'คู่ต่อสู้'):G.ai==3?'BOSS':'บอท'):UN}</b><div class="hp">${bar(p.hp,p.max,'lp','heart',`${Math.max(0,p.hp)} / ${p.max}`)}</div>${bar(p.mana||0,capOf(p),'mp','mana',`${p.mana||0} / ${capOf(p)}`)}<div class="cnt"><span title="กองการ์ด">${I('cards')} ${p.deck.length}</span><span title="สุสาน">${I('skull')} ${p.gy||0}</span>${pi?`<span title="การ์ดในมือ">มือ ${p.hand.length}</span>`:''}${chips(p)}</div></div>`};
 const unit=(m,i,own)=>{const c=m.c,pi=own?0:1,fx=(G.fx||{})[pi+':'+i]||'',lv=m.lv||1,cn=[ucls(c),'fm',fx,lv>1?'lv'+lv:'',G.sel===i&&own?'sel':'',own&&m.ha>=maxA(m)&&!G.pend?'used':'',!own&&G.sel!=null?'tg':'',own&&G.t==0&&m.ha<maxA(m)&&G.n>1?'ready':''].join(' ');
- return `<div class="${cn}" onclick="clk(${own?1:0},${i})">${lv>1?`<span class="badge">LV${lv}</span>`:''}${m.stun||m.frz>0||m.ice?'<span class="badge ice">แช่แข็ง</span>':''}${face(c,null,{a:A(m,pi),d:D(m,pi),hp:m.hp,lv})}</div>`};
+ const fa=artOf(c,lv);return `<div class="${cn} ${fa.cls}" ${fa.attr} onclick="clk(${own?1:0},${i})">${lv>1?`<span class="badge">LV${lv}</span>`:''}${m.stun||m.frz>0||m.ice?'<span class="badge ice">แช่แข็ง</span>':''}${face(c,null,{a:A(m,pi),d:D(m,pi),hp:m.hp,lv})}</div>`};
 const field=(pi)=>{let h='';for(let i=0;i<G.Z;i++)h+=G.p[pi].mon[i]?unit(G.p[pi].mon[i],i,!pi):'<div class="slot"></div>';return `<div class="row2 f${pi}" style="--z:${G.Z}">${h}</div>`};
 let seen={g:null,n:0};
 R=function(){if(!G||held())return;
@@ -104,12 +105,11 @@ const _dof=deckOf;deckOf=function(own,diff){const d=_dof(own,diff);if(own||windo
 (()=>{
 const EL=[[/เพลิง|อัคคี|ไฟ|สุริย|โลกันต์|นรก/,'fire'],[/น้ำแข็ง|หิมะ|ธารา|สมุทร|น้ำ/,'ice'],[/สายฟ้า|พายุ|วายุ/,'storm'],[/พิษ|ป่า|ฟื้น/,'nature'],[/เงา|มืด|มรณะ|อเวจี|มาร|เลือด|คำสาป/,'dark']];
 const elm=c=>(EL.find(e=>e[0].test(c.n))||[0,'arcane'])[1];
-const FR={};const probe=k=>{const i=new Image();i.onload=()=>FR[k]=i.src;i.src=`assets/frames/${k}.png`};['mon0','mon1','mon2','mon3','mon4','fire','ice','storm','nature','dark','arcane'].forEach(probe);
 const lines=c=>(window.pdesc?pdesc(c):String(desc(c)).split(' / '));
 const num=t=>String(t).replace(/(\d[\d,]*)/g,'<i>$1</i>');
-window.bigCard=(c,st)=>{const m=c.t=='m',key=m?'mon'+c.r:elm(c),fr=FR[key],s=st||{a:c.a,d:c.d,hp:c.h,h:c.h},lv=s.lv||0;
- const rule=window.RULE?RULE(c):window.srule&&!m?srule(c):'';
- const head=`<div class="bc-name">${c.n}</div>`,open=`<div class="big5 ${m?'bm':'bs el-'+key} r${c.r} ${fr?'img':''}" ${fr?`style="background-image:url(${fr})"`:''}><i class="gm g1"></i><i class="gm g2"></i><i class="gm g3"></i><i class="gm g4"></i>`;
+window.bigCard=(c,st)=>{const m=c.t=='m',s=st||{a:c.a,d:c.d,hp:c.h,h:c.h},lv=s.lv||0;
+ const fa=artOf(c,lv||1),rule=window.RULE?RULE(c):window.srule&&!m?srule(c):'';
+ const head=`<div class="bc-name">${c.n}</div>`,open=`<div class="big5 ${m?'bm':'bs el-'+elm(c)} r${c.r} ${fa.cls}" ${fa.attr}><i class="gm g1"></i><i class="gm g2"></i><i class="gm g3"></i><i class="gm g4"></i>`;
  if(m)return `${open}${head}<div class="bc-tab">${'★'.repeat(c.s)} · ${RN[c.r]}</div><div class="bc-art">${art(c,lv||1)}</div>
 <div class="bc-stats"><b>${PXI('sword')}${s.a}</b><b>${PXI('shield')}${s.d}</b><b>${PXI('heart')}${s.hp}</b></div>
 <div class="bc-text">${lines(c).map(x=>`<p>${x}</p>`).join('')}${rule?`<p class="ru">${rule}</p>`:''}</div><div class="bc-foot">${lv?'LV '+lv+' / '+(c.s==4?4:3):''}</div></div>`;
@@ -133,4 +133,14 @@ Object.keys(MAP).forEach(async id=>{const r=await tryLoad(id)||await tryLoad(MAP
 window.chestHTML=(id,cls)=>{const r=CH[id];return r?`<div class="ch chi ${r.n>1?'':'one'} ${cls}" data-chest="${id}" style="background-image:url(${r.url});background-size:${r.n*100}% 100%"></div>`:''};
 // ---------- แสดงการันตีของหีบจักรวาล ----------
 const _shop=shop;shop=function(...a){_shop.apply(this,a);const k=[...document.querySelectorAll('#app .pg>.pk')][8];if(k){const b=k.querySelector('button');if(b)b.insertAdjacentHTML('beforebegin',`<div class="pity">การันตี Great Legend ใน ${10-((U.tw&&U.tw.gp)||0)} หีบ</div>`)}};
+})();
+// ---------- เอฟเฟกต์อัญเชิญขึ้นที่ช่องมอน ----------
+(()=>{
+const atSlot=m=>requestAnimationFrame(()=>{if(!G)return;for(const i of[0,1]){const x=G.p[i].mon.indexOf(m);if(x<0)continue;const el=document.querySelector(`#app .row2.f${i}`);if(!el||!el.children[x])return;const r=el.children[x].getBoundingClientRect(),d=document.createElement('div');d.className='bur slotfx';d.textContent='✨';d.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;width:${r.width}px;height:${r.width}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),800)}});
+const mons=()=>[...G.p[0].mon,...G.p[1].mon];
+const noCenter=fn=>{const ap=document.body.appendChild;const own=Object.prototype.hasOwnProperty.call(document.body,'appendChild');document.body.appendChild=n=>n.className=='bur'?n:ap.call(document.body,n);try{return fn()}finally{if(own)document.body.appendChild=ap;else delete document.body.appendChild}};
+const _su=summon;summon=function(i,hi,tr){const before=new Set(mons()),r=noCenter(()=>_su(i,hi,tr));if(r)mons().filter(m=>!before.has(m)).forEach(atSlot);return r};
+const _cs=castS;castS=function(i,hi){const g=G,before=new Set(mons()),r=_cs(i,hi);if(r){const fresh=mons().filter(m=>!before.has(m));if(fresh.length)setTimeout(()=>G===g&&fresh.forEach(atSlot),2300)}return r};
+// ปุ่มเต็มจอ: ให้หน้ากรอบ 16:9 เป็นคนขยาย
+if(parent!==window&&parent.goFS){const el=document.documentElement;el.requestFullscreen=el.webkitRequestFullscreen=()=>parent.goFS()}
 })();
