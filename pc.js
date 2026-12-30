@@ -1,13 +1,13 @@
 // PC UI + รูปจาก assets/ (ถ้าไม่มีไฟล์ จะใช้กราฟิกเดิม)
 (()=>{
 const scr=n=>{document.body.dataset.scr=n;document.body.classList.remove('night');const a=BG[n];if(a)document.body.style.setProperty('--art',`url(${a}) center/cover fixed`);else document.body.style.removeProperty('--art')};
-const probe=(src,ok)=>{const i=new Image();i.onload=ok;i.src=src};
+const probe=(src,ok)=>{const i=new Image();i.onload=()=>ok(i);i.src=src};
 // ---------- ภาพพื้นหลัง / การ์ด / เอฟเฟกต์ ----------
 const BG={};['title','menu','play','pvp','shop','battle'].forEach(n=>['jpg','png'].forEach(x=>probe(`assets/bg/${n}.${x}`,()=>{BG[n]=`assets/bg/${n}.${x}`;if(document.body.dataset.scr==n)scr(n)})));
 const SHEET={};for(let k=1;k<=Math.ceil(M.length/25);k++)probe(`assets/cards/sheet${k}.png`,()=>SHEET[k]=1);
 const _art=window.art;window.art=c=>{if(c.t=='m'&&!ART[c.id]){const i=+c.id.slice(1),k=Math.floor(i/25)+1,n=i%25;if(SHEET[k])return`<span class="spr" style="background-image:url(assets/cards/sheet${k}.png);background-position:${n%5*25}% ${(n/5|0)*25}%"></span>`}return _art(c)};
 const FX={hit:6,summon:6,heal:6,burn:6,bolt:4,poison:6,curse:6,mana:6,shield:4,levelup:6,death:6},READY={};
-Object.keys(FX).forEach(k=>probe(`assets/fx/${k}.png`,()=>READY[k]=1));
+Object.keys(FX).forEach(k=>probe(`assets/fx/${k}.png`,i=>{FX[k]=Math.round(i.naturalWidth/i.naturalHeight)||FX[k];READY[k]=1}));
 const playFx=(k,r)=>{if(!READY[k])return false;const n=FX[k],d=document.createElement('div');d.className='fxs';d.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;background-image:url(assets/fx/${k}.png);background-size:${n*100}% 100%`;document.body.appendChild(d);
  d.animate([{backgroundPositionX:'0%'},{backgroundPositionX:'100%'}],{duration:n*95,easing:`steps(${n},jump-none)`,fill:'forwards'}).onfinish=()=>d.remove();return true};
 const BY_GLYPH=[['✚','heal'],['🔥','burn'],['⚡','bolt'],['☠','poison'],['🌀','curse'],['🔮','curse'],['💧','mana'],['🛡','shield'],['💀','death'],['⭐','levelup']];
