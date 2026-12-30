@@ -456,7 +456,7 @@ window.RQ=rq;const apply=(m,s)=>{M.length=0;S.length=0;
  m.forEach(x=>M.push({id:String(x.id),t:'m',n:x.name,e:x.emoji,s:+x.stars,a:+x.atk,d:+x.def,h:+x.hp,r:+x.rarity,f:x.effects?String(x.effects).split(','):[]}));
  s.forEach(x=>S.push({id:String(x.id),t:'s',n:x.name,e:x.emoji,k:x.type,v:+x.value,r:+x.rarity}));
  ALL.length=0;ALL.push(...M,...S);for(const k in BY)delete BY[k];ALL.forEach(c=>BY[c.id]=c)};
-const ready=(async()=>{let r=await rq({a:'cards'});if(r.ver!=='2'){await rq({a:'seed',force:1,ver:'2',m:M.map(c=>({...c,f:c.f.join(',')})),s:S});r=await rq({a:'cards'})}{const hm=new Set(r.m.map(x=>String(x.id))),hs=new Set(r.s.map(x=>String(x.id))),mm=M.filter(c=>!hm.has(c.id)),ss=S.filter(c=>!hs.has(c.id));if(mm.length||ss.length){await rq({a:'seed',m:mm.map(c=>({...c,f:c.f.join(',')})),s:ss});r=await rq({a:'cards'})}}apply(r.m,r.s)})();
+const ready=Promise.resolve();
 ready.catch(()=>{});
 let tm;window.cloudSave=()=>{if(!U||!U.pw)return;clearTimeout(tm);tm=setTimeout(()=>rq({a:'save',n:UN,p:U.pw,gold:U.gold,exp:U.exp,w:U.w,l:U.l,col:U.col,decks:U.decks,act:U.act,tw:U.tw}).catch(()=>{}),800)};
 login=async function(reg){const n=$('#un').value.trim(),pw=$('#pw').value,m=$('#msg');if(!n||!pw)return m.textContent='กรอกชื่อและรหัสผ่านก่อน';
@@ -506,16 +506,17 @@ const PK=[{id:'p1',n:'ลังไม้เก่า',k:'mix',c:3,p:100,w:[62,30
 {id:'p5',n:'หีบเงินคัดเกรด',k:'mix',c:8,p:800,w:[30,40,25,5],g:2,c1:'#d0d8e0',c2:'#6a7684',t:'คัดเกรด 8 ใบ'},
 {id:'p6',n:'หีบทองมอนสเตอร์',k:'m',c:12,p:1600,w:[22,38,30,10],g:2,c1:'#e8b830',c2:'#8a5c08',t:'มอน 12 ใบ ลุ้นตำนาน'},
 {id:'p7',n:'หีบชมพูเวทมนตร์',k:'s',c:12,p:1600,w:[22,38,30,10],g:2,c1:'#e060a0',c2:'#7a1c4a',t:'เวท 12 ใบ ลุ้นตำนาน'},
-{id:'p8',n:'หีบตำนานสีเลือด',k:'mix',c:20,p:3500,w:[15,35,38,11.99,0.01],g:3,c1:'#c02020',c2:'#4a0808',t:'20 ใบ การันตีตำนาน'},
-{id:'p9',n:'หีบจักรวาล',k:'mix',c:2,p:25000,w:[0,0,64.9,35,0.1],g:0,c1:'#ff3df0',c2:'#2a0a5a',t:'ลุ้น Great Legend'}];
+{id:'p8',n:'หีบตำนานสีเลือด',k:'mix',c:20,p:3500,w:[15,35,38,11.9,0.1],g:3,c1:'#c02020',c2:'#4a0808',t:'20 ใบ การันตีตำนาน'},
+{id:'p9',n:'หีบจักรวาล',k:'mix',c:2,p:25000,w:[0,0,55,40,5],g:0,c1:'#ff3df0',c2:'#2a0a5a',t:'ลุ้น Great Legend'}];
 const KN={mix:'มอนสเตอร์ + เวทมนตร์',m:'มอนสเตอร์เท่านั้น',s:'เวทมนตร์เท่านั้น'};
 const sl=ms=>new Promise(r=>setTimeout(r,ms));
 const roll=(k,w,g,last)=>{let x=Math.random()*100,r=0;while(r<w.length-1&&x>=w[r]){x-=w[r];r++}if(last&&r<g)r=g;let pool=[];for(;r>=0;r--){pool=ALL.filter(c=>c.r==r&&(k=='mix'||c.t==k));if(pool.length)break}return pick(pool)};
-const chest=(p,cls='')=>`<div class="ch ${cls}" style="--c:${p.c1};--d:${p.c2}"><div class="gl"></div><div class="bd"></div><div class="ld"></div><div class="lk"></div></div>`;
+const chest=(p,cls='')=>(window.chestHTML&&chestHTML(p.id,cls))||`<div class="ch ${cls}" style="--c:${p.c1};--d:${p.c2}"><div class="gl"></div><div class="bd"></div><div class="ld"></div><div class="lk"></div></div>`;
 shop=function(){$('#app').innerHTML=`<div class="tabs"><h1>PACK SHOP</h1><div class="px" style="font-size:13px">💰 ${U.gold}</div></div><div class="pg">${PK.map(p=>`<div class="box pk"><div class="pkb">${chest(p,'sm')}</div><div class="px" style="font-size:12px;color:${p.c1}">${p.n}</div><div class="mut">${p.t}<br>${p.c} ใบ · ${KN[p.k]}</div><div class="rt">${p.w.map((v,i)=>v?`<span style="color:${RC[i]}">${['C','N','R','L','GL'][i]} ${v}%</span>`:'').join(' ')}${p.g?`<br>ใบสุดท้ายการันตี ${RN[p.g]}+`:''}</div><button class="b ${U.gold>=p.p?'g':'r'}" onclick="openP('${p.id}')">💰 ${p.p}</button></div>`).join('')}</div><div class="tabs"><button class="b" onclick="menu()">◀ กลับ</button></div>`};
 const burst=(el,e,n)=>{const r=el.getBoundingClientRect();for(let i=0;i<n;i++){const d=document.createElement('div');d.className='fl pt';d.textContent=e;d.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;font-size:${18+Math.random()*18}px`;document.body.appendChild(d);const a=Math.random()*6.28,l=60+Math.random()*110;d.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*l}px),calc(-50% + ${Math.sin(a)*l}px)) scale(1.3)`,opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>d.remove()}};
 window.openP=async id=>{const p=PK.find(x=>x.id==id);if(U.gold<p.p)return alert('เงินไม่พอ');U.gold-=p.p;
  const cs=[],seen={};for(let i=0;i<p.c;i++){const c=roll(p.k,p.w,p.g,i==p.c-1),had=(U.col[c.id]||0)+(seen[c.id]||0);seen[c.id]=(seen[c.id]||0)+1;cs.push({c,nw:!had})}
+ if(id=='p9'){const t=U.tw=U.tw||{best:0,cp:0,cur:1};if(cs.some(x=>x.c.r==4))t.gp=0;else if((t.gp=(t.gp||0)+1)>=10){const c=pick(ALL.filter(c=>c.r==4));if(c){cs[cs.length-1]={c,nw:!U.col[c.id]};t.gp=0}}}
  cs.forEach(x=>U.col[x.c.id]=(U.col[x.c.id]||0)+1);save();
  const best=Math.max(...cs.map(x=>x.c.r)),ov=document.createElement('div');ov.id='ob';ov.style.setProperty('--g',RC[best]);
  ov.innerHTML=`<div class="obi"><div class="px ot">${p.n}</div>${chest(p,'big')}<div class="mut oh">แตะกล่องเพื่อเปิด</div></div>`;document.body.appendChild(ov);
@@ -539,9 +540,8 @@ window.ask=(t,m)=>mpop('❔',t,m,[['ยืนยัน','g'],['ยกเลิ�
 const RULE=c=>c.t=='s'?(window.srule?srule(c):'วางลงช่องเวท'):c.s==1?'อัญเชิญได้ทันที':'สังเวยดาวรวม '+c.s+'★';
 const cardPop=(c,ok,why)=>new Promise(res=>{const o=document.createElement('div');o.id='pm';
  const ef=(window.pdesc?pdesc(c):desc(c).split(' / ')).map(x=>`<div class="ef">${x}</div>`).join('');
- o.innerHTML=`<div class="pmc"><div class="pc"><div class="cd3" style="--rc:${RC[c.r]}"><div class="sh3"></div><div class="em3">${art(c)}</div><div class="cf"><div class="cn">${c.n}</div><div class="s">${c.t=='m'?'★'.repeat(c.s):'เวทมนตร์'} <span style="color:${RC[c.r]}">· ${RN[c.r]}</span></div>${c.t=='m'?`<div class="st3"><b>⚔ ${c.a}</b><b>🛡 ${c.d}</b><b>❤ ${c.h}</b></div>`:''}<div class="efs">${ef}</div><div class="rl">${RULE(c)}</div></div></div></div>${why?`<div class="wy">⚠ ${why}</div>`:''}<div>${why?'':`<button class="b g" data-y="1">${ok}</button>`}<button class="b">${why?'ปิด':'ยกเลิก'}</button></div></div>`;
+ o.innerHTML=`<div class="pmc">${bigCard(c)}${why?`<div class="wy">⚠ ${why}</div>`:''}<div>${why?'':`<button class="b g" data-y="1">${ok}</button>`}<button class="b">${why?'ปิด':'ยกเลิก'}</button></div></div>`;
  const done=y=>{o.remove();res(y)};o.onclick=e=>{const b=e.target.closest('button');if(b)done(!!b.dataset.y);else if(e.target===o)done(false)};
- const cd=o.querySelector('.cd3');o.onpointermove=e=>{const r=cd.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;cd.style.animation='none';cd.style.transform=`rotateY(${Math.max(-1,Math.min(1,x))*22}deg) rotateX(${-Math.max(-1,Math.min(1,y))*16}deg)`};
  document.body.appendChild(o);if(c.r==3&&window.SFX)SFX.spell()});
 const _hc=hc;hc=function(i){if(G.over)return;const me=G.p[0],c=me.hand[i];if(!c)return;if(G.t){if(window.showCard)showCard(c.id);return}let why='';
  if(c.t=='s'){if(me.sp.length>=99)why='ช่องเวทเต็ม'}
@@ -567,7 +567,7 @@ const sv=c=>{if(c.ev)return c.v;const k=cont(c),f={heal:k?.6:1,burn:k?.4:.6,drai
 const MCOST={well1:10,well3:20,sanct:20,mdrain:20,seal:30,blood:0,mgain:10};const cost=c=>c.k in MCOST?MCOST[c.k]:[5,10,20,35,50][Math.min(5,c.r+1+(cont(c)?1:0))-1];window.X={SK2,skl,cont,sv,cost,rd,MCOST};
 const TT={heal:'ฟื้น HP เรา ',burn:'ดาเมจ HP ศัตรู ',aura:'ATK มอนเรา +',guard:'DEF มอนเรา +',draw:'จั่ว ',drain:'ดาเมจมอนศัตรูทุกตัว '};
 window.xdesc=(c,b)=>{if(c.t=='s'){const k=cont(c);return TT[c.k]+sv(c)+(k?' ทุกต้นเทิร์น ×3':c.k=='aura'?' (เทิร์นนี้)':c.k=='guard'?' (ถึงเทิร์นหน้า)':'')+' · 💧'+cost(c)}const s=skl(c);return b(c)+(s.length?' / ⚡'+s.map(k=>SK2[k][0]).join(', '):'')};
-window.pdesc=c=>{if(c.t=='s')return[xdesc(c),cont(c)?'ต่อเนื่อง 3 เทิร์น (กินช่องเวทตลอด)':'ใช้ครั้งเดียว (ช่องว่างเมื่อจบเทิร์น)'];
+window.pdesc=c=>{if(c.t=='s')return[xdesc(c),cont(c)?'ต่อเนื่อง 3 เทิร์น':'ใช้ครั้งเดียว'];
  const L=desc0(c).split(' / ');skl(c).forEach((k,j)=>{const s=SK2[k];L.push(`⚡ ${s[0]} ${s[5]?'❤'+s[5]:'💧'+s[2]} — ${s[4]}${j?' (ปลดล็อก Lv3)':''}`)});if(c.r>=3)L.push('⭐ ตีมอนตาย +1 เลเวล (สูงสุด '+(c.s==4?4:3)+'): Lv2 ATK+300 HP+500 · Lv3 เพิ่มอีก + สกิลสุดยอด');return L};
 window.srule=c=>`มานา 💧${cost(c)} · `+(cont(c)?'ต่อเนื่อง 3 เทิร์น':'ใช้ครั้งเดียว');
 window.xwhy=c=>c.t=='s'&&G.p[0].mana<cost(c)?`มานาไม่พอ (ต้องการ 💧${cost(c)} · มี 💧${G.p[0].mana})`:'';
@@ -731,7 +731,7 @@ window.startTower=f=>{const t=TWR();t.cur=f;window.TW={f};window.PV=null;const h
 const rr4=w=>{let x=Math.random()*100,r=0;while(r<w.length-1&&x>=w[r]){x-=w[r];r++}return r},rc=r=>{let p=[];for(;r>=0;r--){p=ALL.filter(c=>c.r==r);if(p.length)break}return pick(p)};
 const bst=(el,g,n)=>{const r=el.getBoundingClientRect();for(let k=0;k<n;k++){const d=document.createElement('div');d.className='fl pt';d.textContent=g;d.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;font-size:${18+Math.random()*16}px`;document.body.appendChild(d);const a=Math.random()*6.28,l=60+Math.random()*100;d.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*l}px),calc(-50% + ${Math.sin(a)*l}px))`,opacity:0}],{duration:900}).onfinish=()=>d.remove()}};
 const reveal=async(cs,title,chest,btns)=>{const ov=document.createElement('div');ov.id='ob';ov.style.setProperty('--g',RC[Math.max(...cs.map(x=>x.c.r))]);ov.innerHTML='<div class="obi"></div>';document.body.appendChild(ov);const obi=ov.firstChild;
- if(chest){obi.innerHTML=`<div class="px ot">${title}</div><div class="ch big" style="--c:#c98a4b;--d:#5a3a18"><div class="gl"></div><div class="bd"></div><div class="ld"></div><div class="lk"></div></div><div class="mut oh">แตะหีบเพื่อเปิด</div>`;await new Promise(r=>obi.querySelector('.ch').onclick=r);const ch=obi.querySelector('.ch');obi.querySelector('.oh').textContent='';ch.classList.add('sh');TN(70,1.2,'sawtooth',.12,0,200);await sl(1200);ch.classList.remove('sh');ch.classList.add('op');ov.classList.add('fa');SFX.summon();await sl(900)}
+ if(chest){obi.innerHTML=`<div class="px ot">${title}</div>${(window.chestHTML&&chestHTML('p1','big'))||'<div class="ch big" style="--c:#c98a4b;--d:#5a3a18"><div class="gl"></div><div class="bd"></div><div class="ld"></div><div class="lk"></div></div>'}<div class="mut oh">แตะหีบเพื่อเปิด</div>`;await new Promise(r=>obi.querySelector('.ch').onclick=r);const ch=obi.querySelector('.ch');obi.querySelector('.oh').textContent='';ch.classList.add('sh');TN(70,1.2,'sawtooth',.12,0,200);await sl(1200);ch.classList.remove('sh');ch.classList.add('op');ov.classList.add('fa');SFX.summon();await sl(900)}
  obi.innerHTML=`<div class="px ot">${title}</div><div class="mut">แตะการ์ดเพื่อเปิด</div><div class="cr">${cs.map(x=>`<div class="fc ${x.c.r>=3?'hl':''}" style="--c:#c98a4b;--d:#5a3a18"><div class="bk">?</div><div class="fr">${x.nw?'<b class="nw">NEW</b>':''}${cardH(x.c)}</div></div>`).join('')}</div><div>${btns.map((b,i)=>`<button class="b ${b[1]}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;
  const fcs=[...obi.querySelectorAll('.fc')],flip=(el,x)=>{if(el.classList.contains('fp'))return;el.classList.add('fp');if(x.c.r>=3){SFX.win();bst(el,'🌟',16)}else if(x.c.r==2){SFX.spell();bst(el,'✨',8)}else SFX.click()};
  fcs.forEach((el,i)=>el.onclick=()=>el.classList.contains('fp')?showCard(cs[i].c.id):flip(el,cs[i]));obi.onclick=e=>{const b=e.target.closest('button[data-i]');if(b){ov.remove();btns[+b.dataset.i][2]()}}};
@@ -777,7 +777,7 @@ const _m4=menu;menu=function(){_m4();const b=document.querySelector('#app .hx');
 (()=>{
 const X=window.X,MAXC=[2,2,2,1,1];
 const tst=(t,c)=>{const d=document.createElement('div');d.className='pp';d.textContent=t;d.style.color=c;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)};
-const bigHTML=(c,st)=>{const ef=pdesc(c).map(x=>`<div class="ef">${x}</div>`).join('');return `<div class="pc"><div class="cd3" style="--rc:${RC[c.r]}"><div class="sh3"></div><div class="em3">${art(c)}</div><div class="cf"><div class="cn">${c.n}</div><div class="s">${c.t=='m'?'★'.repeat(c.s):'เวทมนตร์'} <span style="color:${RC[c.r]}">· ${RN[c.r]}${st&&st.lv?' · Lv'+st.lv+'/'+(c.s==4?4:3):''}</span></div>${c.t=='m'?`<div class="st3"><b>⚔ ${st?st.a:c.a}</b><b>🛡 ${st?st.d:c.d}</b><b>❤ ${st?st.hp+'/'+st.h:c.h}</b></div>`:''}<div class="efs">${ef}</div></div></div></div>`};
+const bigHTML=(c,st)=>{if(window.bigCard)return bigCard(c,st);const ef=pdesc(c).map(x=>`<div class="ef">${x}</div>`).join('');return `<div class="pc"><div class="cd3" style="--rc:${RC[c.r]}"><div class="sh3"></div><div class="em3">${art(c)}</div><div class="cf"><div class="cn">${c.n}</div><div class="s">${c.t=='m'?'★'.repeat(c.s):'เวทมนตร์'} <span style="color:${RC[c.r]}">· ${RN[c.r]}${st&&st.lv?' · Lv'+st.lv+'/'+(c.s==4?4:3):''}</span></div>${c.t=='m'?`<div class="st3"><b>⚔ ${st?st.a:c.a}</b><b>🛡 ${st?st.d:c.d}</b><b>❤ ${st?st.hp+'/'+st.h:c.h}</b></div>`:''}<div class="efs">${ef}</div></div></div></div>`};
 const tilt=o=>{const cd=o.querySelector('.cd3');if(!cd)return;o.onpointermove=e=>{const r=cd.getBoundingClientRect(),x=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width-.5)),y=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height-.5));cd.style.animation='none';cd.style.transform=`rotateY(${x*22}deg) rotateX(${-y*16}deg)`}};
 window.showCard=id=>{const c=BY[id];if(!c)return;const o=document.createElement('div');o.id='pm';o.innerHTML=`<div class="pmc">${bigHTML(c)}<div><button class="b">ปิด</button></div></div>`;o.onclick=e=>{if(e.target.closest('button')||e.target===o)o.remove()};tilt(o);document.body.appendChild(o);if(c.r==3&&window.SFX)SFX.spell()};
 // ---- คลังการ์ด / จัดเด็ค แบบทายล์การ์ด ----
@@ -1226,4 +1226,4 @@ window.deckUI=(di=U.act||0)=>{di=+di;const y=window.scrollY||0,D=dks()[di],cnt={
 const enh=()=>document.querySelectorAll('#app select').forEach(s=>{if(!s.options||s.dataset.enh)return;s.dataset.enh=1;s.style.display='none';const g=document.createElement('div');g.className='seg';[...s.options].forEach(o=>{const b=document.createElement('button');b.className='b'+(o.value==s.value?' g':'');b.textContent=o.textContent;b.onclick=()=>{s.value=o.value;[...g.children].forEach(x=>x.classList.toggle('g',x===b))};g.appendChild(b)});s.after(g)});
 const _su2=setup;setup=function(){_su2();enh()};const _pv=window.pvpUI;window.pvpUI=function(){_pv();enh()};
 })();
-</script><script src="pc.js"></script><script src="ui.js"></script></body></html>
+</script><script src="pc.js"></script><script src="data/cards.js"></script><script src="data/anim.js"></script><script src="ui.js"></script></body></html>
