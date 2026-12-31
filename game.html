@@ -245,8 +245,8 @@ const SD=`แสงบำบัด|✨|heal|500|0
 const M=MD.split('\n').map((l,i)=>{const p=l.split('|');return{id:'m'+i,t:'m',n:p[0],e:p[1],s:+p[2],a:+p[3],d:+p[4],h:+p[5],r:+p[6],f:p[7]?p[7].split(','):[]}});
 const S=SD.split('\n').map((l,i)=>{const p=l.split('|');return{id:'s'+i,t:'s',n:p[0],e:p[1],k:p[2],v:+p[3],r:+p[4]}});
 const ALL=[...M,...S],BY=Object.fromEntries(ALL.map(c=>[c.id,c]));
-const SK={heal:'ฟื้น HP เรา ',burn:'ดาเมจ HP ศัตรู ',aura:'ATK มอนเรา +',guard:'DEF มอนเรา +',draw:'จั่ว ',drain:'ดาเมจมอนศัตรูทุกตัว '};
-const EN={sdmg:'อัญเชิญ: ดาเมจศัตรู ',sheal:'อัญเชิญ: ฟื้น HP ',sdraw:'อัญเชิญ: จั่ว ',thorn:'หนาม: ผู้โจมตีเสีย HP ',pierce:'ทะลุ: ดาเมจเกินล้นเข้า HP ศัตรู',drain:'ดูดเลือด',twice:'โจมตี 2 ครั้ง'};
+const SK={heal:'ฟื้น LP เรา ',burn:'ดาเมจ LP ศัตรู ',aura:'ATK มอนเรา +',guard:'DEF มอนเรา +',draw:'จั่ว ',drain:'ดาเมจมอนศัตรูทุกตัว '};
+const EN={sdmg:'อัญเชิญ: ดาเมจ LP ศัตรู ',sheal:'อัญเชิญ: ฟื้น LP เรา ',sdraw:'อัญเชิญ: จั่ว ',thorn:'หนาม: มอนที่มาโจมตีเสีย HP ',pierce:'ทะลุ: ดาเมจส่วนที่เกิน HP ของมอน จะหัก LP ศัตรู',drain:'ดูดเลือด: ดาเมจที่ตีมอน ฟื้น LP เราเท่ากัน',twice:'โจมตี 2 ครั้ง'};
 const fv=(c,k)=>{for(const f of c.f){const m=f.match(/^([a-z]+?)(\d*)$/);if(m[1]==k)return +m[2]||1}return 0};
 const desc=c=>window.xdesc?xdesc(c,desc0):desc0(c);const desc0=c=>c.t=='s'?SK[c.k]+c.v+' (3 เทิร์น)':c.f.map(f=>{const m=f.match(/^([a-z]+?)(\d*)$/);return EN[m[1]]+m[2]}).join(' / ')||'ไม่มีเอฟเฟกต์';
 // ---------- storage / account ----------
@@ -341,7 +341,7 @@ function R(){const me=G.p[0],op=G.p[1],pend=G.pend,mine=G.t==0&&!G.over;
  const dir=mine&&G.sel!=null&&!op.mon.length;
  let h=`<div class="box">${hpb(op,'บอท')}<div class="mut">มือ ${op.hand.length} · กอง ${op.deck.length}</div>
  <div class="row" style="margin-top:6px">${zone(op.sp,st)}</div><div class="row" style="margin-top:6px">${zone(op.mon,(m,i)=>mt(m,i,0))}</div>
- ${dir?'<div class="tabs"><button class="b r" onclick="clk(0,-1)">💥 โจมตี HP บอทโดยตรง</button></div>':''}</div>
+ ${dir?'<div class="tabs"><button class="b r" onclick="clk(0,-1)">💥 โจมตี LP บอทโดยตรง</button></div>':''}</div>
  <div id="log">${G.log.slice(-6).map(x=>'<div>'+x+'</div>').join('')}</div>
  <div class="box"><div class="row">${zone(me.mon,(m,i)=>mt(m,i,1))}</div><div class="row" style="margin-top:6px">${zone(me.sp,st)}</div>${hpb(me,'คุณ')}</div>`;
  if(pend)h+=`<div class="box tabs">เลือกมอนที่จะสังเวย (${pend.tr.length} ตัว) <button class="b g" onclick="okT()">ยืนยัน</button><button class="b" onclick="G.pend=null;R()">ยกเลิก</button></div>`;
@@ -365,11 +365,39 @@ loginScr();
 (()=>{
 let AC,mu=0,bt;
 const ac=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();return AC};
-const tn=(f,d,ty='square',v=.08,t0=0,f2)=>{if(mu)return;try{const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}};
-const seq=(a,ty,v,gap)=>a.forEach((f,i)=>tn(f,.16,ty,v,i*gap));
-const SFX={click:()=>tn(660,.06,'square',.05),hit:()=>{tn(240,.18,'sawtooth',.12,0,50);tn(80,.22,'square',.1)},miss:()=>tn(320,.3,'triangle',.1,0,90),summon:()=>seq([392,523,659,784,1047],'square',.07,.07),spell:()=>{tn(500,.4,'sine',.1,0,1400);tn(1400,.2,'triangle',.05,.3)},win:()=>seq([523,659,784,1047,784,1047],'square',.08,.12),lose:()=>seq([392,330,262,196],'sawtooth',.08,.2),start:()=>seq([262,392,523],'square',.08,.1)};
-window.SFX=SFX;window.TN=tn;const BG={menu:[523,0,659,0,784,0,659,0,587,0,698,0,880,0,698,0],bat:[196,196,0,196,233,0,262,0,196,196,0,175,0,196,0,0]};
-const bgm=k=>{clearInterval(bt);let i=0;bt=setInterval(()=>{const n=BG[k][i++%16];if(n)tn(n,.18,'square',.035);if(i%4==1)tn(k=='bat'?98:131,.3,'triangle',.06)},k=='bat'?190:260)};
+// ===== เครื่องเสียงแนวร็อกมืด สังเคราะห์สด (ถ้ามี assets/music/menu.mp3 หรือ battle.mp3 จะเล่นไฟล์แทน) =====
+let out,drive,noiseBuf,song='',step=0,next=0;
+const bus=()=>{const a=ac();if(!out){out=a.createDynamicsCompressor();out.threshold.value=-18;out.ratio.value=8;out.connect(a.destination);
+ drive=a.createWaveShaper();const c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;c[i]=Math.tanh(x*5)}drive.curve=c;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;drive.connect(lp).connect(out);
+ noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return a};
+const env=(node,t,d,v,dest)=>{const g=bus().createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);node.connect(g).connect(dest||out);node.start(t);node.stop(t+d+.05)};
+const osc=(f,t,d,ty,v,f2,dest)=>{const o=bus().createOscillator();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);env(o,t,d,v,dest)};
+const noise=(t,d,v,type,f,f2)=>{const a=bus(),s=a.createBufferSource(),q=a.createBiquadFilter();s.buffer=noiseBuf;s.loop=true;q.type=type;q.frequency.setValueAtTime(f,t);if(f2)q.frequency.exponentialRampToValueAtTime(f2,t+d);s.connect(q);const g=a.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);q.connect(g).connect(out);s.start(t);s.stop(t+d+.05)};
+const kick=(t,v=.5)=>osc(150,t,.22,'sine',v,40),snare=(t,v=.22)=>{noise(t,.16,v,'highpass',1500);osc(190,t,.1,'triangle',v*.7,110)},hat=(t,v=.05)=>noise(t,.04,v,'highpass',8000);
+const power=(f,t,d,v=.09)=>[1,1.498,2].forEach(m=>{osc(f*m,t,d,'sawtooth',v,0,drive);osc(f*m*1.006,t,d,'sawtooth',v*.6,0,drive)});
+const tn=(f,d,ty='square',v=.08,t0=0,f2)=>{if(mu)return;try{osc(f,bus().currentTime+t0,d,ty,v,f2)}catch(e){}};
+const E=41.2*2,n=k=>E*Math.pow(2,k/12);
+const RIFF={bat:[0,0,12,0,0,3,0,0,5,0,0,6,5,0,3,1, 0,0,12,0,0,3,0,0,8,0,7,0,5,3,1,3],menu:[0,null,null,null,null,null,null,null,-4,null,null,null,null,null,null,null,-2,null,null,null,null,null,null,null,-5,null,null,null,-1,null,null,null]};
+const LEAD={bat:[24,null,null,null,27,null,26,null,24,null,null,null,31,null,30,null],menu:[24,null,null,27,null,null,31,null,32,null,null,31,null,null,27,null,26,null,null,29,null,null,34,null,31,null,null,null,30,null,null,null]};
+const playStep=(k,i,t,len)=>{const r=RIFF[k][i%32];
+ if(k=='bat'){if(r!=null)power(n(r),t,len*.9,.055);if(i%4==0||i%16==10)kick(t);if(i%8==4)snare(t);hat(t,i%2?.03:.06);if(i%64==0)noise(t,1.1,.14,'highpass',4000);
+  if(i%128>=64){const l=LEAD.bat[i%16];if(l!=null)osc(n(l),t,len*2,'square',.035)}}
+ else{if(r!=null){power(n(r),t,len*7.5,.04);osc(n(r)/2,t,len*7.5,'sawtooth',.07)}if(i%8==0)kick(t,.6);if(i%16==12)snare(t,.14);if(i%2==0)hat(t,.018);
+  const l=LEAD.menu[i%32];if(l!=null&&i%64>=32){osc(n(l),t,len*3,'sawtooth',.03);osc(n(l)*1.004,t,len*3,'triangle',.04)}}};
+const file={};['menu','battle'].forEach(k=>{const a=new Audio();a.loop=true;a.volume=.55;a.oncanplaythrough=()=>file[k]=a;a.src=`assets/music/${k}.mp3`;});
+const SFX={click:()=>{tn(1100,.05,'square',.05,0,500)},
+ hit:()=>{if(mu)return;const t=bus().currentTime;noise(t,.22,.55,'lowpass',5000,300);osc(160,t,.3,'sine',.7,32);power(55,t,.18,.1)},
+ miss:()=>{if(mu)return;const t=bus().currentTime;[900,1340,2210].forEach(f=>osc(f,t,.35,'square',.045));noise(t,.12,.25,'highpass',3000)},
+ summon:()=>{if(mu)return;const t=bus().currentTime;noise(t,.45,.22,'bandpass',200,4000);kick(t+.42,.8);power(n(0),t+.42,.7,.09);noise(t+.42,.9,.12,'highpass',3500)},
+ spell:()=>{if(mu)return;const t=bus().currentTime;noise(t,.6,.25,'bandpass',600,5000);osc(110,t,.6,'sawtooth',.12,880,drive);osc(1760,t+.35,.4,'sine',.08,440)},
+ win:()=>{if(mu)return;const t=bus().currentTime;[0,0,3,7,12].forEach((k,i)=>{power(n(k),t+i*.18,i==4?1.2:.16,.08);kick(t+i*.18)})},
+ lose:()=>{if(mu)return;const t=bus().currentTime;[7,6,3,0].forEach((k,i)=>power(n(k)/1,t+i*.35,i==3?1.4:.32,.07));kick(t+1.05,.8)},
+ start:()=>{if(mu)return;const t=bus().currentTime;power(n(0),t,.5,.08);kick(t);noise(t,.8,.15,'highpass',3000)}};
+window.SFX=SFX;window.TN=tn;
+const bgm=k=>{k=k=='bat'?'bat':'menu';if(song==k&&bt)return;clearInterval(bt);song=k;step=0;next=0;Object.values(file).forEach(a=>a.pause());
+ bt=setInterval(()=>{const f=file[song=='bat'?'battle':'menu'];if(f){if(mu||document.hidden)f.pause();else if(f.paused){f.play().catch(()=>{})}return}
+  if(mu||document.hidden||!AC||AC.state!='running')return;const now=AC.currentTime,len=60/(song=='bat'?150:84)/4;if(next<now)next=now+.05;
+  while(next<now+.2){playStep(song,step++,next,len);next+=len}},50)};
 const mb=document.createElement('button');mb.className='b';mb.textContent='🔊';mb.style.cssText='position:fixed;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:20;padding:4px 8px';mb.onclick=e=>{e.stopPropagation();mu=!mu;mb.textContent=mu?'🔇':'🔊'};document.body.appendChild(mb);
 document.addEventListener('click',e=>{if(AC&&e.target.closest('.b,.cd'))SFX.click()});
 const brst=t=>{const d=document.createElement('div');d.className='bur';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),900)};
@@ -406,7 +434,7 @@ menu=function(){bgm('menu');const e=U.exp,L=lv(e),lo=(L-1)**2*100,hi=L*L*100;
  $('#app').innerHTML=`<div class="scene"><div class="cl" style="top:10px">☁️</div><div class="cl c2" style="top:60px">☁️</div><div class="logo px">PIXEL CARD<br>ARENA</div><div class="hero">🐉</div><div class="hero h2">🧙</div><div class="gnd"></div></div>
  <div class="box plate"><div class="av">🧙</div><div style="flex:1"><div class="px" style="font-size:11px">${UN} <span class="lvb">LV ${L}</span></div><div class="mut">EXP ${e}/${hi}</div><div class="bar"><i style="width:${(e-lo)/(hi-lo)*100}%;background:var(--bl)"></i></div></div><div>💰 ${U.gold}<br>🏆${U.w} 💀${U.l}</div></div>
  <div class="mn"><button class="b g mb" onclick="setup()">⚔️ BATTLE</button><button class="b mb" onclick="shop()">🎁 สุ่มการ์ด</button><button class="b mb" onclick="coll()">📚 คลังการ์ด (${Object.keys(U.col).length}/${ALL.length})</button><button class="b r mb" onclick="loginScr()">🚪 ออกจากระบบ</button></div>`};
-window.setup=()=>{$('#app').innerHTML=`<h1>เลือกการดวล</h1><div class="box"><h2>ระดับบอท</h2><select id="df" class="big"><option value="0">ง่าย — 100💰 30EXP</option><option value="1" selected>ปานกลาง — 250💰 80EXP</option><option value="2">ยาก — 500💰 200EXP</option></select><h2>HP เริ่มต้น</h2><select id="hpo" class="big"><option>5000</option><option>10000</option><option>15000</option><option>20000</option></select><h2>ช่องการ์ด</h2><select id="zn" class="big"><option value="3">3 ช่อง</option><option value="4">4 ช่อง</option></select></div><button class="b g mb" onclick="start()">⚔️ เริ่มดวล!</button><button class="b mb" onclick="menu()">◀ กลับ</button>`};
+window.setup=()=>{$('#app').innerHTML=`<h1>เลือกการดวล</h1><div class="box"><h2>ระดับบอท</h2><select id="df" class="big"><option value="0">ง่าย — 100💰 30EXP</option><option value="1" selected>ปานกลาง — 250💰 80EXP</option><option value="2">ยาก — 500💰 200EXP</option></select><h2>LP เริ่มต้น</h2><select id="hpo" class="big"><option>5000</option><option>10000</option><option>15000</option><option>20000</option></select><h2>ช่องการ์ด</h2><select id="zn" class="big"><option value="3">3 ช่อง</option><option value="4">4 ช่อง</option></select></div><button class="b g mb" onclick="start()">⚔️ เริ่มดวล!</button><button class="b mb" onclick="menu()">◀ กลับ</button>`};
 loginScr();
 })();
 </script><script>
@@ -489,11 +517,8 @@ const _R3=R;R=function(){const od=$('#app .dock>.row'),of=$('#app .fld'),a=[od&&
 // ---- อิโมจิเด้งบนการ์ด + ยิงเอฟเฟกต์ไปที่เป้า ----
 const qm=(o,i)=>document.querySelector('.cd[onclick="clk('+o+','+i+')"]');
 const fl=(txt,r,cls,fy=.5)=>{const d=document.createElement('div');d.className='fl '+cls;d.innerHTML=txt;d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height*fy)+'px';document.body.appendChild(d);return d};
-const _a3=attack;attack=function(i,ai,ti){try{const a=G.p[i].mon[ai],ae=qm(i?0:1,ai),te=ti>=0?qm(i?1:0,ti):document.querySelectorAll('.hp')[i?1:0];
- if(a&&ae&&te){const ra=ae.getBoundingClientRect(),rt=te.getBoundingClientRect(),c=a.c,g=c.f.includes('pierce')?'🗡️':c.f.includes('drain')?'🩸':c.s==3?'⚡':c.s==2?'🔥':'✨';
-  const u=fl(art(c),ra,'up',.4);setTimeout(()=>u.remove(),800);
-  setTimeout(()=>{const p=fl(g,ra,'pj'),dx=rt.left+rt.width/2-(ra.left+ra.width/2),dy=rt.top+rt.height/2-(ra.top+ra.height/2);
-   p.animate([{transform:'translate(-50%,-50%) scale(.6) rotate(0)'},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.7) rotate(540deg)`}],{duration:380,easing:'ease-in',fill:'forwards'}).onfinish=()=>{p.remove();const m=fl(g,rt,'im');setTimeout(()=>m.remove(),500)}},260)}}catch(e){}
+const _a3=attack;attack=function(i,ai,ti){try{const te=ti>=0?qm(i?1:0,ti):null;
+ if(G.p[i].mon[ai]&&te){const r=te.getBoundingClientRect();setTimeout(()=>window.playFx&&playFx('hit',r),250)}}catch(e){}
  return _a3(i,ai,ti)};
 })();
 </script><script>
@@ -557,7 +582,7 @@ const rd=(v,u=50)=>Math.round(v/u)*u;
 const fx2=(f,k)=>f.map(e=>{const m=e.match(/^([a-z]+?)(\d*)$/);return m[2]&&m[1]!='sdraw'?m[1]+rd(+m[2]*k):e});
 M.forEach(c=>{const s=c.s;c.a=rd(c.a*[0,1,.75,.45][s]);c.d=rd(c.d*[0,1,.75,.5][s]);c.h=rd(c.h*[0,1,.85,.6][s]);c.f=fx2(c.f,.65)});
 const SK2={strike:['ฟันหนัก','🗡️',2,'e','โจมตี ATK×1.5 (หัก DEF)'],snipe:['ลอบสังหาร','🎯',2,'e','ดาเมจเท่า ATK ทะลุ DEF'],stun:['สะกดร่าง','💫',2,'e','ดาเมจ 300 และเป้าหมายทำแอ็กชันไม่ได้เทิร์นหน้า'],shield:['ตั้งรับ','🛡️',1,'s','DEF +700 จนถึงเทิร์นหน้า'],mend:['ฟื้นฟู','💚',1,'s','ฟื้น HP ตัวเอง 800'],rally:['ปลุกขวัญ','📣',2,'s','มอนเราทุกตัว ATK +400 เทิร์นนี้'],sear:['เปลวเพลิง','🔥',3,'s','ดาเมจ 600 ใส่มอนศัตรูทุกตัว'],scout:['ส่องหาไพ่','🔎',1,'s','จั่วการ์ด 1 ใบ'],
- nova:['ระเบิดดวงดาว','🌠',4,'s','ดาเมจ 1000 ใส่มอนศัตรูทุกตัว + HP ศัตรู 500'],rebirth:['คืนชีพ','🌿',4,'s','ฟื้น HP เรา 1500 และตัวเอง 1000'],execute:['ประหารชีวิต','⚔️',4,'e','ดาเมจ ATK×2 ทะลุ DEF'],overload:['พลังล้น','⚡',3,'s','ATK ตัวเอง +1000 เทิร์นนี้ (ไม่เสียแอ็กชัน)']};
+ nova:['ระเบิดดวงดาว','🌠',4,'s','ดาเมจ 1000 ใส่มอนศัตรูทุกตัว + LP ศัตรู 500'],rebirth:['คืนชีพ','🌿',4,'s','ฟื้น LP เรา 1500 และ HP ตัวเอง 1000'],execute:['ประหารชีวิต','⚔️',4,'e','ดาเมจ ATK×2 ทะลุ DEF'],overload:['พลังล้น','⚡',3,'s','ATK ตัวเอง +1000 เทิร์นนี้ (ไม่เสียแอ็กชัน)']};
 Object.assign(SK2,{poison:['พิษร้าย','☠️',2,'e','ดาเมจ 300 และพิษ 250/เทิร์น ×3'],lifesteal:['ดูดชีวิต','🩸',2,'e','ดาเมจ ATK×0.8 และฟื้น HP ตัวเองเท่ากัน'],cleave:['ฟันกวาด','🌀',3,'s','ดาเมจ ATK×0.7 ใส่มอนศัตรูทุกตัว'],weaken:['ทำลายเกราะ','🔨',2,'e','ดาเมจ 200 และ DEF เป้าหมาย −600'],bless:['อวยพร','🙏',1,'s','ฟื้น LP เรา 600'],focus:['รวมสมาธิ','🔷',1,'s','ได้มานา +20'],curse:['สาปแช่ง','🔮',2,'e','ATK เป้าหมาย −500 จนจบเทิร์นของมัน'],eclipse:['สุริยุปราคา','🌑',4,'s','ศัตรูเสียมานา 40 · เราได้ +20 และฟื้น LP 800'],phoenix:['วิหคคืนชีพ','🔥',4,'s','ฟื้น HP มอนเราทุกตัว 1000 และ LP 800'],meteor:['อุกกาบาต','☄️',4,'s','ดาเมจ 800 ใส่มอนศัตรูทุกตัว + LP ศัตรู 300']});
 const PRI=['strike','shield','mend','snipe','rally','stun','sear','scout','poison','lifesteal','cleave','weaken','bless','focus','curse'],ULT=['nova','rebirth','execute','overload','eclipse','phoenix','meteor'];
 Object.values(SK2).forEach(s=>s[2]=[0,5,10,20,30][s[2]]);
@@ -565,7 +590,7 @@ const skl=c=>{if(c.t=='m'&&window.SPEC&&SPEC[c.n])return SPEC[c.n];if(c.t!='m'||
 const NOCONT=['smite','smite2','purge','duel','underdog','revenge','lastbreath','mfull','mfull2','mega1','mega2','mega3','s1','s2','s3','s1x3','rescue','tutor','bpact','sacd','storm','equal','redraw','mirror','bliz','laststand','gwipe','gdrain','gres','gjudge'],CONTX=['cap1','cap2','cap3'];const cont=c=>NOCONT.includes(c.k)?false:CONTX.includes(c.k)?true:(c.r==3||(c.r==2&&(+c.id.slice(1))%3==0));
 const sv=c=>{if(c.ev)return c.v;const k=cont(c),f={heal:k?.6:1,burn:k?.4:.6,drain:k?.4:.8,aura:k?.4:.5,guard:k?.4:.5}[c.k];return c.k=='draw'?(k?1:c.v):rd(c.v*f)};
 const MCOST={well1:10,well3:20,sanct:20,mdrain:20,seal:30,blood:0,mgain:10};const cost=c=>c.k in MCOST?MCOST[c.k]:[5,10,20,35,50][Math.min(5,c.r+1+(cont(c)?1:0))-1];window.X={SK2,skl,cont,sv,cost,rd,MCOST};
-const TT={heal:'ฟื้น HP เรา ',burn:'ดาเมจ HP ศัตรู ',aura:'ATK มอนเรา +',guard:'DEF มอนเรา +',draw:'จั่ว ',drain:'ดาเมจมอนศัตรูทุกตัว '};
+const TT={heal:'ฟื้น LP เรา ',burn:'ดาเมจ LP ศัตรู ',aura:'ATK มอนเรา +',guard:'DEF มอนเรา +',draw:'จั่ว ',drain:'ดาเมจมอนศัตรูทุกตัว '};
 window.xdesc=(c,b)=>{if(c.t=='s'){const k=cont(c);return TT[c.k]+sv(c)+(k?' ทุกต้นเทิร์น ×3':c.k=='aura'?' (เทิร์นนี้)':c.k=='guard'?' (ถึงเทิร์นหน้า)':'')+' · 💧'+cost(c)}const s=skl(c);return b(c)+(s.length?' / ⚡'+s.map(k=>SK2[k][0]).join(', '):'')};
 window.pdesc=c=>{if(c.t=='s')return[xdesc(c),cont(c)?'ต่อเนื่อง 3 เทิร์น':'ใช้ครั้งเดียว'];
  const L=desc0(c).split(' / ');skl(c).forEach((k,j)=>{const s=SK2[k];L.push(`⚡ ${s[0]} ${s[5]?'❤'+s[5]:'💧'+s[2]} — ${s[4]}${j?' (ปลดล็อก Lv3)':''}`)});if(c.r>=3)L.push('⭐ ตีมอนตาย +1 เลเวล (สูงสุด '+(c.s==4?4:3)+'): Lv2 ATK+300 HP+500 · Lv3 เพิ่มอีก + สกิลสุดยอด');return L};
@@ -652,7 +677,7 @@ window.SPK=(i,ti)=>{const e=document.querySelector('.cd[onclick="clk('+(i?1:0)+'
 const part=(el,g,n)=>{if(!el)return;const r=el.getBoundingClientRect();for(let k=0;k<n;k++){const d=document.createElement('div');d.className='fl pt';d.textContent=g;d.style.cssText=`left:${r.left+Math.random()*r.width}px;top:${r.top+r.height/2}px;font-size:20px`;document.body.appendChild(d);d.animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(-50%,-90px)',opacity:0}],{duration:1100,delay:k*80}).onfinish=()=>d.remove()}};
 const CF={heal:['#3cff7a','✚'],burn:['#ff5a1a','🔥'],bolt:['#ffe23a','⚡'],poison:['#a040d0','☠️'],curse:['#8a50ff','🌀'],mana:['#4aa3ff','💧'],sanct:['#ffd23f','🛡️'],aura:['#ffb020','⚔️'],guard:['#4a9eff','🛡️']};
 const fxS=(i,t,tg,all)=>{const[c,g]=CF[t];let es;if(t=='heal'||t=='aura'||t=='guard')es=all||t!='heal'?[hpEl(i),...tl(i)]:[hpEl(i)];else if(t=='mana'||t=='sanct')es=[hpEl(i)];else if(t=='burn')es=[hpEl(1-i)];else es=tg?[tl(1-i)[G.p[1-i].mon.indexOf(tg)]]:tl(1-i);
- es.filter(Boolean).forEach((e,k)=>setTimeout(()=>{mc(e,c,g);if(t=='bolt'||t=='poison'||t=='burn')spk(e.getBoundingClientRect(),c)},k*130));if(t=='heal')part(hpEl(i),'✚',8);if(t=='burn')part(hpEl(1-i),'🔥',6)};
+ es.filter(Boolean).forEach((e,k)=>setTimeout(()=>{mc(e,c,g);if(t=='bolt'||t=='poison'||t=='burn')spk(e.getBoundingClientRect(),c)},k*130));};
 // ---- มานา / เวท ----
 const gh=p=>{if(p._g)return;p._g=1;let v=p.hp;Object.defineProperty(p,'hp',{get:()=>v,set:n=>{if(n<v&&p.inv>0){const d=document.createElement('div');d.className='pp';d.textContent='🛡 อมตะ!';d.style.color='#ffd23f';document.body.appendChild(d);setTimeout(()=>d.remove(),900);return}v=n},enumerable:true,configurable:true})};
 const CAPB={well3:50,cap1:20,cap2:30,cap3:50};const capfix=p=>{p.capb=p.sp.reduce((a,s)=>a+(CAPB[s.c.k]||0),0);p.mreg=p.sp.some(s=>s.c.k=='well3')?10:0;p.mana=Math.min(p.mana==null?0:p.mana,cap(p))};
@@ -747,7 +772,7 @@ let pt=0,PVW=0;const stopP=()=>{clearInterval(pt);pt=0;PVW++};
 window.pvpUI=()=>{if(!window.RQ)return alert('PVP ต้องเล่นผ่านเกมที่เชื่อม Google Sheet (Apps Script) ครับ');stopP();
  $('#app').innerHTML=`<div class="tabs"><h1>PVP</h1></div><div class="box tabs"><h2>สร้างห้อง</h2><select id="ph" class="big"><option>5000</option><option>10000</option><option>15000</option><option>20000</option></select><select id="pz" class="big"><option value="3">3 ช่อง</option><option value="4">4 ช่อง</option></select><button class="b g mb" onclick="pvCreate()">🏰 สร้างห้อง</button></div><div class="box tabs"><h2>เข้าห้อง</h2><input id="pc" placeholder="รหัสห้อง" maxlength="5" style="text-transform:uppercase;text-align:center;font-size:22px;letter-spacing:6px"><button class="b mb" onclick="pvJoin()">🚪 เข้าร่วม</button></div><div id="pmsg" class="mut tabs"></div><button class="b mb" onclick="menu()">◀ กลับ</button>`};
 window.pvCreate=async()=>{const hp=+$('#ph').value,z=+$('#pz').value;try{const r=await RQ({a:'rnew',...au(),hp,z,deck:dk40()});if(r.err)return alert(r.err);
-  $('#app').innerHTML=`<div class="tabs"><h1>ROOM</h1><div class="mut">ส่งรหัสนี้ให้เพื่อน</div><div class="pcode">${r.code}</div><div class="mut">กำลังรอคู่ต่อสู้... · HP ${hp} · ${z} ช่อง</div><button class="b r mb" onclick="stopPvp();pvpUI()">ยกเลิก</button></div>`;
+  $('#app').innerHTML=`<div class="tabs"><h1>ROOM</h1><div class="mut">ส่งรหัสนี้ให้เพื่อน</div><div class="pcode">${r.code}</div><div class="mut">กำลังรอคู่ต่อสู้... · LP ${hp} · ${z} ช่อง</div><button class="b r mb" onclick="stopPvp();pvpUI()">ยกเลิก</button></div>`;
   const code=r.code;stopP();(async()=>{const kk=++PVW;while(PVW==kk){try{const q=await RQ({a:'rpoll',n:UN,code,who:'h',since:0,wj:1,maxms:5000});if(PVW!=kk)return;if(q.err){await sl(1500);continue}if(q.g&&q.gd){pvStart(code,{...q.room},1,q.g);return}}catch(e){await sl(1200)}}})()}catch(e){alert('เชื่อมต่อไม่ได้: '+e)}};
 window.stopPvp=()=>{stopP();window.PV=null;window.PVG=0;Math.random=MR};
 window.pvJoin=async()=>{const code=$('#pc').value.trim().toUpperCase();if(!code)return;try{const r=await RQ({a:'rjoin',...au(),code,deck:dk40()});if(r.err)return alert(r.err);pvStart(code,r.room,0,r.room.h)}catch(e){alert('เชื่อมต่อไม่ได้: '+e)}};
@@ -859,13 +884,13 @@ Object.assign(X.MCOST,{smite:35,smite2:20,purge:25,duel:15,underdog:20,revenge:3
 พิโรธสวรรค์|⛈️|mega1|0|3
 สงครามดวงดาว|🌠|mega2|0|3
 กาลอวสาน|🕳️|mega3|0|3`.split('\n').forEach(l=>{const p=l.split('|'),o={id:'s'+S.length,t:'s',n:p[0],e:p[1],k:p[2],v:+p[3],r:+p[4]};S.push(o);ALL.push(o);BY[o.id]=o});
-const ND={smite:'ทำลายมอนศัตรูที่ ATK สูงสุด 1 ตัว',smite2:'ทำลายมอนศัตรู ≤2★ ที่ ATK สูงสุด 1 ตัว',purge:v=>`ทำลายมอนทุกตัวที่ HP ≤ ${v} (ทั้งสองฝั่ง!)`,duel:'ทำลายมอนเราที่อ่อนสุด 1 ตัว แลกกับมอนศัตรูที่แรงสุด 1 ตัว',underdog:v=>`ถ้า LP เราน้อยกว่าศัตรู: ฟื้น LP เท่าส่วนต่าง (สูงสุด ${v})`,revenge:v=>`ถ้ามอนเราน้อยกว่าศัตรู: ทำลายมอนศัตรูที่แรงสุดเท่าส่วนต่าง (สูงสุด ${v} ตัว)`,lastbreath:'ถ้า LP ≤ 30%: มานาเต็มหลอด + จั่ว 2 ใบ',mfull:v=>`จ่าย LP ${v} → มานาเต็มหลอด`,mfull2:'ทิ้งการ์ดในมือ 2 ใบ (ใบซ้ายสุด) → มานาเต็มหลอด',cap1:'หลอดมานา 120 ×3 เทิร์น (+20 มานา) · หมดเวลา LP −500',cap2:'หลอดมานา 130 ×3 เทิร์น (+30 มานา) · ทุกต้นเทิร์น LP −250',cap3:'หลอดมานา 150 ×2 เทิร์น (+50 มานา) · หมดเวลาเสียมอนที่แรงสุดของเรา',mega1:'ดาเมจ 1200 มอนศัตรูทุกตัว + LP ศัตรู −800 · LP เรา −500',mega2:'ทำลายมอนศัตรู ≤2★ ทั้งหมด ที่เหลือโดน 700 · ใช้เวทไม่ได้ในเทิร์นถัดไป',mega3:'ทำลายมอนทุกตัวทั้งสองฝั่ง · LP ทั้งสองฝั่ง −1500 · มานาเรา→ 0'};
+const ND={smite:'ทำลายมอนศัตรูที่ ATK สูงสุด 1 ตัว',smite2:'ทำลายมอนศัตรู 2★ หรือต่ำกว่า ที่ ATK สูงสุด 1 ตัว',purge:v=>`ทำลายมอนทุกตัวที่ HP น้อยกว่าหรือเท่ากับ ${v} (ทั้งสองฝั่ง!)`,duel:'ทำลายมอนเราที่อ่อนสุด 1 ตัว แลกกับมอนศัตรูที่แรงสุด 1 ตัว',underdog:v=>`ถ้า LP เราน้อยกว่าศัตรู: ฟื้น LP เท่าส่วนต่าง (สูงสุด ${v})`,revenge:v=>`ถ้ามอนเราน้อยกว่าศัตรู: ทำลายมอนศัตรูที่แรงสุดเท่าส่วนต่าง (สูงสุด ${v} ตัว)`,lastbreath:'ถ้า LP น้อยกว่าหรือเท่ากับ 30%: มานาเต็มหลอด + จั่ว 2 ใบ',mfull:v=>`จ่าย LP ${v} → มานาเต็มหลอด`,mfull2:'ทิ้งการ์ดในมือ 2 ใบ (ใบซ้ายสุด) → มานาเต็มหลอด',cap1:'หลอดมานา 120 ×3 เทิร์น (+20 มานา) · หมดเวลา LP −500',cap2:'หลอดมานา 130 ×3 เทิร์น (+30 มานา) · ทุกต้นเทิร์น LP −250',cap3:'หลอดมานา 150 ×2 เทิร์น (+50 มานา) · หมดเวลาเสียมอนที่แรงสุดของเรา',mega1:'ดาเมจ 1200 มอนศัตรูทุกตัว + LP ศัตรู −800 · LP เรา −500',mega2:'ทำลายมอนศัตรู 2★ หรือต่ำกว่า ทั้งหมด ที่เหลือโดน 700 · ใช้เวทไม่ได้ในเทิร์นถัดไป',mega3:'ทำลายมอนทุกตัวทั้งสองฝั่ง · LP ทั้งสองฝั่ง −1500 · มานาเรา→ 0'};
 const tx=c=>typeof ND[c.k]=='function'?ND[c.k](c.v):ND[c.k];
 const _xd6=window.xdesc,_pd6=window.pdesc,_sr6=window.srule,_xw6=window.xwhy;
 window.xdesc=(c,b)=>c.t=='s'&&ND[c.k]?tx(c)+' · 💧'+cost(c):_xd6(c,b);
 window.pdesc=c=>c.t=='s'&&ND[c.k]?[xdesc(c),CONTX.includes(c.k)?'ค้างในช่องเวทตลอดระยะเวลา':'ใช้ครั้งเดียว']:_pd6(c);
 window.srule=c=>c.t=='s'&&ND[c.k]?`มานา 💧${cost(c)} · `+(CONTX.includes(c.k)?'ต่อเนื่อง':'ใช้ครั้งเดียว'):_sr6(c);
-const cond=(c,p,o)=>{const k=c.k;if(k=='smite'&&!o.mon.length)return'ศัตรูไม่มีมอน';if(k=='smite2'&&!o.mon.some(m=>m.c.s<=2))return'ไม่มีมอนศัตรู ≤2★';if(k=='purge'&&![...p.mon,...o.mon].some(m=>m.hp<=c.v))return'ไม่มีมอนที่ HP ต่ำพอให้ทำลาย';if(k=='duel'&&!(p.mon.length&&o.mon.length))return'ต้องมีมอนทั้งสองฝั่ง';if(k=='underdog'&&!(p.hp<o.hp))return'LP เรายังไม่น้อยกว่าศัตรู';if(k=='revenge'&&!(p.mon.length<o.mon.length))return'มอนเรายังไม่น้อยกว่าศัตรู';if(k=='lastbreath'&&!(p.hp<=p.max*.3))return'ใช้ได้เมื่อ LP ≤ 30%';if(k=='mfull'&&!(p.hp>c.v))return'LP ไม่พอจ่าย';if(k=='mfull2'&&p.hand.length-1<2)return'ต้องมีการ์ดในมืออีกอย่างน้อย 2 ใบ';if(k=='mega1'&&!(p.hp>500))return'LP ไม่พอจ่าย';return''};
+const cond=(c,p,o)=>{const k=c.k;if(k=='smite'&&!o.mon.length)return'ศัตรูไม่มีมอน';if(k=='smite2'&&!o.mon.some(m=>m.c.s<=2))return'ไม่มีมอนศัตรู 2★ หรือต่ำกว่า';if(k=='purge'&&![...p.mon,...o.mon].some(m=>m.hp<=c.v))return'ไม่มีมอนที่ HP ต่ำพอให้ทำลาย';if(k=='duel'&&!(p.mon.length&&o.mon.length))return'ต้องมีมอนทั้งสองฝั่ง';if(k=='underdog'&&!(p.hp<o.hp))return'LP เรายังไม่น้อยกว่าศัตรู';if(k=='revenge'&&!(p.mon.length<o.mon.length))return'มอนเรายังไม่น้อยกว่าศัตรู';if(k=='lastbreath'&&!(p.hp<=p.max*.3))return'ใช้ได้เมื่อ LP น้อยกว่าหรือเท่ากับ 30%';if(k=='mfull'&&!(p.hp>c.v))return'LP ไม่พอจ่าย';if(k=='mfull2'&&p.hand.length-1<2)return'ต้องมีการ์ดในมืออีกอย่างน้อย 2 ใบ';if(k=='mega1'&&!(p.hp>500))return'LP ไม่พอจ่าย';return''};
 window.xwhy=c=>{if(c.t!='s')return'';const p=G.p[0],o=G.p[1];if(p.lock>0)return'ถูกผนึกเวทจากมหาเวท (ใช้ไม่ได้เทิร์นี้)';if(!ND[c.k])return _xw6(c);if(p.seal)return'ถูกผนึกเวท';if(p.mana<cost(c))return`มานาไม่พอ (ต้องการ 💧${cost(c)} · มี 💧${p.mana})`;return cond(c,p,o)};
 // ---- เอฟเฟกต์เวทใหม่ ----
 const rect=e=>e&&e.getBoundingClientRect(),T=(pi,idx)=>document.querySelector('.cd[onclick="clk('+(pi==0?1:0)+','+idx+')"]'),hpr=pi=>rect(document.querySelectorAll('#app .hp')[pi==0?1:0]);
@@ -1096,7 +1121,7 @@ RN.push('Great Legend');RC.push('#ff3df0');
 const toast=(t,c)=>{const d=document.createElement('div');d.className='pp';d.textContent=t;d.style.color=c||'#ffd23f';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)};
 Object.assign(EN,{rage:'คลั่ง: เลือดยิ่งลด ATK ยิ่งเพิ่ม',bomb:'ตายแล้วระเบิดใส่มอนศัตรูทุกตัว ',will:'ตายแล้วฟื้น LP เจ้าของ ',reborn:'คืนชีพ 1 ครั้ง (HP 40%)',greed:'ตะกละ: เราเสีย LP ต้นเทิร์น ',thief:'ต้นเทิร์นขโมยมานาศัตรู '});
 // ---------- สกิลดาบสองคม (ใช้ HP ตัวเอง) และสกิลระดับ Great ----------
-Object.assign(X.SK2,{blood1:['โลหิตคลั่ง','🩸',0,'e','ดาเมจ ATK×2 ทะลุ DEF',600],blood2:['พลีชีพระเบิด','💥',0,'s','ดาเมจ 900 ใส่มอนศัตรูทุกตัว',1200],blood3:['กลืนวิญญาณ','👁️',0,'e','ทำลายเป้าหมายที่ HP ≤ 2500',800],blood4:['สละเนื้อแลกมานา','🔷',0,'s','ได้มานา +35',700],blood5:['คลั่งสงคราม','⚔️',0,'s','ATK ตัวเอง +1200 เทิร์นนี้ (ไม่เสียแอ็กชัน)',500],
+Object.assign(X.SK2,{blood1:['โลหิตคลั่ง','🩸',0,'e','ดาเมจ ATK×2 ทะลุ DEF',600],blood2:['พลีชีพระเบิด','💥',0,'s','ดาเมจ 900 ใส่มอนศัตรูทุกตัว',1200],blood3:['กลืนวิญญาณ','👁️',0,'e','ทำลายเป้าหมายที่ HP น้อยกว่าหรือเท่ากับ 2500',800],blood4:['สละเนื้อแลกมานา','🔷',0,'s','ได้มานา +35',700],blood5:['คลั่งสงคราม','⚔️',0,'s','ATK ตัวเอง +1200 เทิร์นนี้ (ไม่เสียแอ็กชัน)',500],
  gnova:['วันพิพากษา','🌟',40,'s','ทำลายมอนศัตรูทุกตัวที่ไม่เกิน 3★'],gtime:['หยุดเวลา','⏳',35,'s','มอนศัตรูทุกตัวทำแอ็กชันไม่ได้ในเทิร์นหน้า'],gsoul:['ดูดวิญญาณ','💫',30,'s','LP ศัตรู −1500 · LP เรา +1500']});
 window.XSK=(id,p,o,m,T,i)=>{if(id=='blood1')T.hp-=A(m,i)*2;else if(id=='blood2')o.mon.forEach(x=>x.hp-=900);else if(id=='blood3'){if(T.hp<=2500)T.hp=0}else if(id=='blood4')p.mana=Math.min(cap6(p),p.mana+35);
  else if(id=='blood5'){m.c={...m.c,a:m.c.a+1200};m.ta=(m.ta||0)+1200}else if(id=='gnova')o.mon.filter(x=>x.c.s<=3).forEach(x=>x.hp=0);else if(id=='gtime')o.mon.forEach(x=>x.stun=1);else if(id=='gsoul'){o.hp-=1500;p.hp=mine(p,1500)}};
@@ -1226,4 +1251,4 @@ window.deckUI=(di=U.act||0)=>{di=+di;const y=window.scrollY||0,D=dks()[di],cnt={
 const enh=()=>document.querySelectorAll('#app select').forEach(s=>{if(!s.options||s.dataset.enh)return;s.dataset.enh=1;s.style.display='none';const g=document.createElement('div');g.className='seg';[...s.options].forEach(o=>{const b=document.createElement('button');b.className='b'+(o.value==s.value?' g':'');b.textContent=o.textContent;b.onclick=()=>{s.value=o.value;[...g.children].forEach(x=>x.classList.toggle('g',x===b))};g.appendChild(b)});s.after(g)});
 const _su2=setup;setup=function(){_su2();enh()};const _pv=window.pvpUI;window.pvpUI=function(){_pv();enh()};
 })();
-</script><script src="pc.js"></script><script src="data/cards.js"></script><script src="data/cardart.js"></script><script src="ui.js"></script></body></html>
+</script><script src="pc.js"></script><script src="data/cards.js"></script><script src="data/cardart.js"></script><script src="data/cardlay.js"></script><script src="ui.js"></script></body></html>

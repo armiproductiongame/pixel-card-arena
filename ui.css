@@ -170,20 +170,28 @@ body .bar2{position:sticky;bottom:0;z-index:5;background:linear-gradient(#0000,#
 @media(max-height:800px){body .sec{margin:6px 0;padding-top:10px;padding-bottom:10px}body .sec h3{margin:0 0 6px}body .sec .opt{padding:7px}body .sec .seg,body .sec .opts{padding:6px}}
 @media(max-width:1000px){body .menu{grid-template-columns:240px minmax(0,1fr) 220px;gap:12px}body .menu h1{font-size:40px!important}body .menu>*{min-width:0}}
 body .bt .top2{position:relative;top:4px}
-/* ตำแหน่งตัวหนังสือบนการ์ดเต็มใบ: วัดจากรูปจริง (% ของความสูงการ์ด) */
-.big5.full>.bc-name{left:12%;right:12%;top:5%;height:7%;font-size:6cqw;line-height:1.2;white-space:nowrap;overflow:hidden}
-.big5.full>.bc-tab{left:24%;right:24%;top:13%;height:4.4%;font-size:3.8cqw;display:flex;align-items:center;justify-content:center;line-height:1}
-.big5.full>.bc-stats{left:7%;right:7%;top:70.2%;height:5.8%;gap:3%;margin:0}
-.big5.full>.bc-stats b{padding:0;font-size:5cqw;line-height:1;display:flex;align-items:center;justify-content:center}
-.big5.full>.bc-text{left:10%;right:10%;top:78.3%;height:16.4%;padding:0;font-size:3.4cqw;line-height:1.3}
+/* ตำแหน่งตัวหนังสือบนการ์ดเต็มใบ ตามช่องของรูปแต่ละใบ (ค่าจาก data/cardlay.js) */
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.cd.full,.big5.full{--nc:9;--tc:17;--sc:72;--pt:78;--ph:15}
+.big5.full>.bc-name{left:12%;right:12%;top:calc(var(--nc)*1% - 3.5%);height:7%;font-size:5.6cqw;line-height:1.2;white-space:nowrap;overflow:hidden}
+.big5.full>.bc-tab{left:24%;right:24%;top:calc(var(--tc)*1% - 2.3%);height:4.6%;font-size:3.6cqw;display:flex;align-items:center;justify-content:center;line-height:1}
+.big5.full>.bc-stats{left:7%;right:7%;top:calc(var(--sc)*1% - 3%);height:6%;gap:3%;margin:0}
+.big5.full>.bc-stats b{padding:0;font-size:4.6cqw;line-height:1;display:flex;align-items:center;justify-content:center;min-width:0}
+.big5.full>.bc-text{left:13%;right:13%;top:calc(var(--pt)*1%);height:calc(var(--ph)*1%);padding:0;margin:0;font-size:3.3cqw;line-height:1.3}
 .big5.full>.bc-text p{margin:0}
-.big5.full.bs>.bc-name{left:23%;right:9%;top:4.6%;margin:0}
-.big5.full.bs>.bc-tab{top:14.4%}
-.big5.full.bs>.bc-banner{left:10%;right:10%;top:62%;height:7%;display:flex;align-items:center;justify-content:center}
-.big5.full.bs>.bc-text{top:71.5%;height:22.5%;font-size:3.6cqw}
-.big5.full.bs>.bc-cost{left:4%;top:3.5%}
-body .cd.full .uh{left:12%;right:12%;top:5%;height:12.6%}
-body .cd.full .us{left:7%;right:7%;top:70.2%;height:5.8%}
-body .cd.full .uhp{top:65.5%}
-body .cd.full .ud{left:10%;right:10%;top:78.3%;height:16.4%;overflow:hidden}
-body .cd.full .cost{left:4%;top:3%}
+.big5.full.bs>.bc-name{left:25%;right:10%}
+.big5.full.bs>.bc-banner{left:12%;right:12%;top:calc(var(--sc)*1% - 3%);height:6%;margin:0;display:flex;align-items:center;justify-content:center}
+.big5.full.bs>.bc-text{font-size:3.6cqw}
+.big5.full.bs>.bc-cost{left:5.5%;top:calc(var(--nc)*1% - 6%)}
+body .cd.uc.full{container-type:inline-size}
+body .cd.full .uh{left:12%;right:12%;top:0;bottom:0;height:auto;display:block;pointer-events:none}
+body .cd.full .uh .un{position:absolute;left:0;right:0;top:calc(var(--nc)*1% - 3.5%);height:7%;display:block;font-size:8cqw;line-height:1.2}
+body .cd.full .uh .st{position:absolute;left:0;right:0;top:calc(var(--tc)*1% - 3%);height:6%;font-size:8cqw;line-height:1;letter-spacing:0}
+body .cd.full.us-s .uh{left:24%;right:9%;padding:0}
+body .cd.full .us{left:7%;right:7%;top:calc(var(--sc)*1% - 3%);height:6%;margin:0;padding:0;gap:3%;font-size:7cqw;line-height:1;transform-origin:center}
+body .cd.full .us b{min-width:0;display:flex;align-items:center;justify-content:center}
+body .cd.full .uhp{left:12%;right:12%;top:calc(var(--sc)*1% - 7%);margin:0}
+body .cd.full .ud{left:13%;right:13%;top:calc(var(--pt)*1%);height:calc(var(--ph)*1%);margin:0;font-size:6.4cqw;line-height:1.25;overflow:hidden}
+body .cd.full .cost{left:5%;top:calc(var(--nc)*1% - 6%)}
+body .cd.uc.full.loading,.big5.full.loading{background:#26282e!important;box-shadow:inset 0 0 0 3px #8a7a50,inset 0 0 0 6px #14151a!important;border-radius:6px}
+body .cd.full .uhp{height:3.2%;top:calc(var(--sc)*1% - 6.6%)}

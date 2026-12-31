@@ -6,11 +6,22 @@ if(window.CARDS)for(const x of [...CARDS.m,...CARDS.s]){const c=BY[x.id];if(c)Ob
 const EL=[[/เพลิง|อัคคี|ไฟ|สุริย|โลกันต์|นรก/,'fire'],[/น้ำแข็ง|หิมะ|ธารา|สมุทร|น้ำ/,'ice'],[/สายฟ้า|พายุ|วายุ/,'storm'],[/พิษ|ป่า|ฟื้น/,'nature'],[/เงา|มืด|มรณะ|อเวจี|มาร|เลือด|คำสาป/,'dark']];
 window.cardElem=c=>(EL.find(e=>e[0].test(c.n))||[0,'arcane'])[1];
 const WHERE={};for(const f in window.CARDART||{})CARDART[f].forEach((k,i)=>WHERE[k]=[f,i]);
-const SH={};
-const paint=(el,f,i)=>{el.classList.add('full');el.style.setProperty('background-image',`url("${SH[f].url}")`,'important');el.style.setProperty('background-position',`${i%5*25}% ${i>4?100:0}%`,'important');el.removeAttribute('data-cf')};
-const need=f=>{if(SH[f])return;const s=SH[f]={w:1};const go=k=>{const ex=['jpg','png','jpeg','webp'];if(k>=ex.length)return;const im=new Image(),url=`assets/cardart/${f}.${ex[k]}`;im.onload=()=>{s.url=url;document.querySelectorAll(`[data-cf^="${f}|"]`).forEach(el=>paint(el,f,+el.dataset.cf.split('|')[1]))};im.onerror=()=>go(k+1);im.src=url};go(0)};
+const SH={},EXT=['jpg','png','jpeg','webp'];
+const lay=(f,i)=>{const r=(window.CARDLAY||{})[f];if(!r)return[];const v=r[i>4?1:0];return['--nc','--tc','--sc','--pt','--ph'].map((k,j)=>[k,v[j]])};
+const paint=(el,f,i)=>{el.classList.add('full');el.classList.remove('loading');el.style.setProperty('background-image',`url("${SH[f].url}")`,'important');el.style.setProperty('background-position',`${i%5*25}% ${i>4?100:0}%`,'important');lay(f,i).forEach(([k,v])=>el.style.setProperty(k,v));el.removeAttribute('data-cf')};
+const each=(f,fn)=>document.querySelectorAll(`[data-cf^="${f}|"]`).forEach(fn);
+const need=(f,done)=>{let s=SH[f];if(s){done&&(s.url||s.fail?done():s.q.push(done));return}s=SH[f]={q:done?[done]:[]};
+ const end=()=>s.q.splice(0).forEach(x=>x());
+ const go=k=>{if(k>=EXT.length){s.fail=1;each(f,el=>{el.classList.remove('full','loading');el.removeAttribute('data-cf')});return end()}
+  const im=new Image(),url=`assets/cardart/${f}.${EXT[k]}`;im.onload=()=>{s.url=url;each(f,el=>paint(el,f,+el.dataset.cf.split('|')[1]));end()};im.onerror=()=>go(k+1);im.src=url};go(0)};
 window.hydrate=root=>{const l=root.querySelectorAll?[...root.querySelectorAll('[data-cf]')]:[];if(root.matches&&root.matches('[data-cf]'))l.push(root);l.forEach(el=>{const[f,i]=el.dataset.cf.split('|');SH[f]&&SH[f].url?paint(el,f,+i):need(f)})};
-window.artOf=(c,lv)=>{const w=c.t=='m'?WHERE[lv>1?c.id+'@'+lv:c.id]||WHERE[c.id]:WHERE['s:'+cardElem(c)+':'+c.k];if(!w)return{cls:'',attr:''};const[f,i]=w;return SH[f]&&SH[f].url?{cls:'full',attr:`style="background-image:url('${SH[f].url}')!important;background-position:${i%5*25}% ${i>4?100:0}%!important"`}:{cls:'',attr:`data-cf="${f}|${i}"`}};
+const where=(c,lv)=>c.t=='m'?WHERE[lv>1?c.id+'@'+lv:c.id]||WHERE[c.id]:WHERE['s:'+cardElem(c)+':'+c.k];
+window.artOf=(c,lv)=>{const w=where(c,lv);if(!w)return{cls:'',attr:''};const[f,i]=w,s=SH[f];if(s&&s.fail)return{cls:'',attr:''};
+ return s&&s.url?{cls:'full',attr:`style="background-image:url('${s.url}')!important;background-position:${i%5*25}% ${i>4?100:0}%!important;${lay(f,i).map(([k,v])=>k+':'+v).join(';')}"`}:{cls:'full loading',attr:`data-cf="${f}|${i}"`}};
+// โหลดรูปล่วงหน้าทีละไฟล์ ใบที่กำลังจะได้ใช้ก่อน
+const queue=[];let busy=0;const pump=()=>{if(busy||!queue.length)return;busy=1;need(queue.shift(),()=>{busy=0;setTimeout(pump,60)})};
+window.preload=(ids,first)=>{const fs=[];ids.forEach(id=>{const c=BY[id];if(c)[1,2,3,4].forEach(l=>{const w=where(c,l);if(w&&!SH[w[0]]&&!fs.includes(w[0]))fs.push(w[0])})});
+ if(first)fs.forEach(f=>need(f));else{queue.push(...fs.filter(f=>!queue.includes(f)));pump()}};
 // ---------- ไอคอนพิกเซล 8x8 ----------
 const ic=(rows,pal)=>{let o='';rows.forEach((r,y)=>[...r].forEach((v,x)=>{if(pal[v])o+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[v]}"/>`}));return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges">${o}</svg>`)};
 const P={k:'#1a0d08',w:'#f4f0e0',s:'#9fb2c8',g:'#ffcf4a',o:'#b9761d',r:'#e5483a',d:'#8c1d18',b:'#4aa8ff',n:'#1d5fb4',p:'#d45cff',v:'#6c2596',t:'#8a5a30'};
@@ -150,3 +161,12 @@ if(parent!==window&&parent.goFS){const el=document.documentElement;el.requestFul
 while(f>min&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1))e.style.fontSize=(f-=.5)+'px'});
 let q=0;const go=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;fit()})};
 new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',go);document.fonts&&document.fonts.ready.then(go)})();
+
+/* โหลดรูปล่วงหน้า: การ์ดในคลังตอนอยู่เมนู, การ์ดในเด็คทั้งสองฝั่งตอนเริ่มดวล */
+{const _m=menu;menu=function(){const r=_m.apply(this,arguments);setTimeout(()=>U&&U.col&&preload(Object.keys(U.col)),300);return r};
+ const _s=start;start=function(){const r=_s.apply(this,arguments);setTimeout(()=>G&&G.p.forEach(p=>{preload(p.hand.map(c=>c.id||c),true);preload((p.deck||[]).map(c=>c.id||c))}),0);return r};
+ /* LP ลด -> ภาพไฟที่แถบ LP ของฝั่งนั้น */
+ let gm=null,last=[];const _r=R;R=function(){const r=_r.apply(this,arguments);if(G){if(G!==gm){gm=G;last=G.p.map(p=>p.hp)}else G.p.forEach((p,i)=>{if(p.hp<last[i]){const e=document.querySelectorAll('#app .hp')[i==0?1:0];e&&requestAnimationFrame(()=>window.playFx&&playFx('lpfire',e.getBoundingClientRect()))}last[i]=p.hp})}return r}}
+/* กันตัวหนังสือล้นการ์ดเล็กบนมือถือบางรุ่นที่บังคับขนาดฟอนต์ขั้นต่ำ */
+(()=>{const fit=()=>document.querySelectorAll('.cd.full .us').forEach(u=>{u.style.transform='';const need=[...u.children].reduce((a,b)=>a+b.scrollWidth,0),have=u.clientWidth*.94;if(have&&need>have)u.style.transform=`scale(${have/need})`});
+let q=0;const go=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;fit()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',go)})();

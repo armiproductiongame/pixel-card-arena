@@ -1264,3 +1264,18 @@ Pixel art sprite sheet, 16-bit dark fantasy RPG style. Grid of exactly 8 equal s
 ```
 Pixel art sprite sheet, 16-bit dark fantasy RPG style. Grid of exactly 8 equal square cells, 4 columns x 2 rows, image aspect ratio 2:1. Pure solid black background #000000, no text, no grid lines. The same treasure chest, same size and position in every cell, front view. Chest design: crystal and black iron relic with glowing runes. Aura color: magenta pink. Frames 1-2 closed with faint aura, 3-4 shaking with light leaking, 5 lid cracking open, 6 fully open bright burst, 7-8 open with a pillar of light and particles.
 ```
+
+## เอฟเฟกต์ไฟตอนเสีย LP
+
+### assets/fx/lpfire.png
+```
+Create a sprite sheet: ONE single horizontal row of exactly 8 animation frames of equal square size, overall aspect ratio 8:1.
+Effect: a violent dark-fantasy fire explosion for taking direct damage, 16-bit pixel art.
+Frame order: 1 small hot spark, 2 fireball igniting, 3 expanding blast, 4 huge explosion with orange and crimson flames, 5 peak with flying embers and a shockwave ring, 6 flames breaking apart, 7 fading embers and dark smoke, 8 almost gone.
+Each effect is centred in its own frame and never touches or crosses into the next frame.
+Background: pure solid black (#000000) everywhere. No grid lines, no borders, no text, no numbers.
+```
+ถ้าไม่มีไฟล์นี้ เกมจะใช้ assets/fx/burn.png แทน
+
+## เพลง (ไม่บังคับ)
+วางไฟล์ assets/music/menu.mp3 และ assets/music/battle.mp3 เกมจะเล่นแทนเพลงสังเคราะห์ (ใช้เฉพาะเพลงที่คุณมีสิทธิ์ใช้)
