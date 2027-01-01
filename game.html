@@ -287,7 +287,8 @@ function start(){const diff=+$('#df').value,hp=+$('#hpo').value,Z=+$('#zn').valu
 const lg=s=>{G.log.push(s)};
 const draw=(p)=>{if(p.deck.length)p.hand.push(p.deck.shift())};
 const aura=(i,k)=>G.p[i].sp.reduce((a,s)=>a+(s.c.k==k?s.c.v:0),0);
-const A=(m,i)=>m.c.a+aura(i,'aura'),D=(m,i)=>m.c.d+aura(i,'guard');
+const rageUp=m=>(m.c.f||[]).includes('rage')?Math.max(0,Math.round((m.c.h-m.hp)/2)):0;window.rageUp=rageUp;
+const A=(m,i)=>m.c.a+rageUp(m)+aura(i,'aura'),D=(m,i)=>m.c.d+aura(i,'guard');
 const maxA=m=>fv(m.c,'twice')?2:1;
 function clean(){for(const p of G.p){const d=p.mon.filter(m=>m.hp<=0);d.forEach(m=>lg('💥 '+m.c.n+' ถูกทำลาย'));p.mon=p.mon.filter(m=>m.hp>0);if(window.onDeath)d.forEach(m=>onDeath(G.p.indexOf(p),m))}}
 function chk(){if(G.over)return 1;const[a,b]=G.p;if(a.hp<=0)return fin(0);if(b.hp<=0)return fin(1)}
@@ -377,11 +378,11 @@ const kick=(t,v=.5)=>osc(150,t,.22,'sine',v,40),snare=(t,v=.22)=>{noise(t,.16,v,
 const power=(f,t,d,v=.09)=>[1,1.498,2].forEach(m=>{osc(f*m,t,d,'sawtooth',v,0,drive);osc(f*m*1.006,t,d,'sawtooth',v*.6,0,drive)});
 const tn=(f,d,ty='square',v=.08,t0=0,f2)=>{if(mu)return;try{osc(f,bus().currentTime+t0,d,ty,v,f2)}catch(e){}};
 const E=41.2*2,n=k=>E*Math.pow(2,k/12);
-const RIFF={bat:[0,0,12,0,0,3,0,0,5,0,0,6,5,0,3,1, 0,0,12,0,0,3,0,0,8,0,7,0,5,3,1,3],menu:[0,null,null,null,null,null,null,null,-4,null,null,null,null,null,null,null,-2,null,null,null,null,null,null,null,-5,null,null,null,-1,null,null,null]};
-const LEAD={bat:[24,null,null,null,27,null,26,null,24,null,null,null,31,null,30,null],menu:[24,null,null,27,null,null,31,null,32,null,null,31,null,null,27,null,26,null,null,29,null,null,34,null,31,null,null,null,30,null,null,null]};
+const RIFF={bat:[0,null,null,null,0,null,3,null,null,null,5,null,3,null,null,null, -4,null,null,null,-4,null,0,null,-2,null,null,null,1,null,null,null],menu:[0,null,null,null,null,null,null,null,-4,null,null,null,null,null,null,null,-2,null,null,null,null,null,null,null,-5,null,null,null,-1,null,null,null]};
+const LEAD={bat:[24,null,null,null,null,null,null,null,27,null,null,null,26,null,null,null,24,null,null,null,null,null,null,null,20,null,null,null,22,null,null,null],menu:[24,null,null,27,null,null,31,null,32,null,null,31,null,null,27,null,26,null,null,29,null,null,34,null,31,null,null,null,30,null,null,null]};
 const playStep=(k,i,t,len)=>{const r=RIFF[k][i%32];
- if(k=='bat'){if(r!=null)power(n(r),t,len*.9,.055);if(i%4==0||i%16==10)kick(t);if(i%8==4)snare(t);hat(t,i%2?.03:.06);if(i%64==0)noise(t,1.1,.14,'highpass',4000);
-  if(i%128>=64){const l=LEAD.bat[i%16];if(l!=null)osc(n(l),t,len*2,'square',.035)}}
+ if(k=='bat'){if(r!=null){power(n(r),t,len*1.8,.038);osc(n(r)/2,t,len*1.8,'triangle',.09)}if(i%8==0||i%32==22)kick(t,.38);if(i%8==4)snare(t,.13);if(i%4==2)hat(t,.022);if(i%128==0)noise(t,.9,.07,'highpass',4000);
+  if(i%128>=64){const l=LEAD.bat[i%32];if(l!=null)osc(n(l),t,len*6,'triangle',.04)}}
  else{if(r!=null){power(n(r),t,len*7.5,.04);osc(n(r)/2,t,len*7.5,'sawtooth',.07)}if(i%8==0)kick(t,.6);if(i%16==12)snare(t,.14);if(i%2==0)hat(t,.018);
   const l=LEAD.menu[i%32];if(l!=null&&i%64>=32){osc(n(l),t,len*3,'sawtooth',.03);osc(n(l)*1.004,t,len*3,'triangle',.04)}}};
 const file={};['menu','battle'].forEach(k=>{const a=new Audio();a.loop=true;a.volume=.55;a.oncanplaythrough=()=>file[k]=a;a.src=`assets/music/${k}.mp3`;});
@@ -396,7 +397,7 @@ const SFX={click:()=>{tn(1100,.05,'square',.05,0,500)},
 window.SFX=SFX;window.TN=tn;
 const bgm=k=>{k=k=='bat'?'bat':'menu';if(song==k&&bt)return;clearInterval(bt);song=k;step=0;next=0;Object.values(file).forEach(a=>a.pause());
  bt=setInterval(()=>{const f=file[song=='bat'?'battle':'menu'];if(f){if(mu||document.hidden)f.pause();else if(f.paused){f.play().catch(()=>{})}return}
-  if(mu||document.hidden||!AC||AC.state!='running')return;const now=AC.currentTime,len=60/(song=='bat'?150:84)/4;if(next<now)next=now+.05;
+  if(mu||document.hidden||!AC||AC.state!='running')return;const now=AC.currentTime,len=60/(song=='bat'?108:84)/4;if(next<now)next=now+.05;
   while(next<now+.2){playStep(song,step++,next,len);next+=len}},50)};
 const mb=document.createElement('button');mb.className='b';mb.textContent='🔊';mb.style.cssText='position:fixed;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:20;padding:4px 8px';mb.onclick=e=>{e.stopPropagation();mu=!mu;mb.textContent=mu?'🔇':'🔊'};document.body.appendChild(mb);
 document.addEventListener('click',e=>{if(AC&&e.target.closest('.b,.cd'))SFX.click()});
@@ -608,7 +609,7 @@ turnStart=function(i){if(G.n>0){const q=G.p[1-i];q.sp=q.sp.filter(s=>!s.e);q.mon
 const lvUp=m=>{if(m.c.r<3||m.hp<=0||(m.lv||1)>=(m.c.s==4?4:3))return;m.lv=(m.lv||1)+1;m.c={...m.c,a:m.c.a+300,h:m.c.h+500};m.hp+=500;lg(`⭐ ${m.c.n} เลเวล ${m.lv}!`+(m.lv==3?' ปลดล็อกสกิลสุดยอด':''));pp('LEVEL UP!','#ffd23f');bu('⭐');if(window.SFX)SFX.win()};
 const _a4=attack;attack=function(i,ai,ti){const a=G.p[i].mon[ai],t=ti>=0?G.p[1-i].mon[ti]:null,r=_a4(i,ai,ti);if(r&&t&&t.hp<=0&&a&&a.hp>0)lvUp(a);return r};
 const hit=(i,m,t,d,pr)=>{const dm=Math.max(0,Math.round(pr?d:d-D(t,1-i)));t.hp-=dm;lg(`  ${m.c.n} → ${t.c.n} ${dm}`)};
-const useSk=(i,mi,k,ti)=>{const p=G.p[i],o=G.p[1-i],m=p.mon[mi];if(!m)return false;const id=skl(m.c)[k],s=SK2[id];if(!s||p.mana<s[2]||(s[5]&&m.hp<=s[5])||(k==1&&(m.lv||1)<3))return false;
+const useSk=(i,mi,k,ti)=>{const p=G.p[i],o=G.p[1-i],m=p.mon[mi];if(!m)return false;const id=skl(m.c)[k],s=SK2[id];if(!s||p.mana<s[2]||(k==1&&(m.lv||1)<3))return false;
  const pw=1+.25*((m.lv||1)-1),T=o.mon[ti];if(s[3]=='e'&&!T)return false;p.mana-=s[2];if(s[5])m.hp-=s[5];lg(`${s[1]} ${m.c.n}: ${s[0]}`);if(window.SPK&&T)SPK(i,ti);
  switch(id){case'strike':hit(i,m,T,A(m,i)*1.5*pw);break;case'snipe':hit(i,m,T,A(m,i)*pw,1);break;case'execute':hit(i,m,T,A(m,i)*2*pw,1);break;case'stun':T.hp-=300;T.stun=1;break;
  case'shield':m.c={...m.c,d:m.c.d+700};m.td=(m.td||0)+700;break;case'mend':m.hp=Math.min(m.c.h,m.hp+rd(800*pw));break;case'rally':p.mon.forEach(x=>{x.c={...x.c,a:x.c.a+400};x.ta=(x.ta||0)+400});break;
@@ -619,7 +620,7 @@ const useSk=(i,mi,k,ti)=>{const p=G.p[i],o=G.p[1-i],m=p.mon[mi];if(!m)return fal
  case'bless':p.hp=Math.min(p.max,p.hp+rd(600*pw));break;case'focus':p.mana=Math.min(100+(p.capb||0),p.mana+rd(20*pw,5));break;case'curse':T.c={...T.c,a:Math.max(0,T.c.a-500)};T.ta=(T.ta||0)-500;break;
  case'eclipse':o.mana=Math.max(0,o.mana-40);p.mana=Math.min(100+(p.capb||0),p.mana+20);p.hp=Math.min(p.max,p.hp+rd(800*pw));break;
  case'phoenix':p.mon.forEach(x=>x.hp=Math.min(x.c.h,x.hp+rd(1000*pw)));p.hp=Math.min(p.max,p.hp+800);break;case'meteor':o.mon.forEach(x=>x.hp-=rd(800*pw));o.hp-=300;break;default:window.XSK&&XSK(id,p,o,m,T,i)}
- if(id!='overload'&&id!='blood5')m.ha=9;if(window.SFX)SFX.spell();bu(s[1]);const dead=o.mon.filter(x=>x.hp<=0).length;clean();for(let j=0;j<dead;j++)lvUp(m);chk();if(window.PVS)PVS(i,mi,k,ti);return true};window.X.useSk=useSk;
+ if(id!='overload'&&id!='blood5')m.ha=9;if(window.SFX)SFX.spell();bu(s[1]);const dead=o.mon.filter(x=>x.hp<=0).length;clean();if(m.hp>0)for(let j=0;j<dead;j++)lvUp(m);chk();R();if(window.PVS)PVS(i,mi,k,ti);return true};window.X.useSk=useSk;
 const menu2=(m,i)=>{const p=G.p[0],c=m.c,ks=skl(c),can=G.t==0&&!G.over&&m.ha<maxA(m),o=document.createElement('div');o.id='pm';
  const bs=[`<button class="b g" data-a="atk" ${can&&G.n>1?'':'disabled'}>⚔ โจมตี</button>`];
  ks.forEach((id,k)=>{const s=SK2[id],lock=k==1&&(m.lv||1)<3,ok=can&&p.mana>=s[2]&&!lock&&(s[3]!='e'||G.p[1].mon.length);bs.push(`<button class="b" data-a="${k}" ${ok?'':'disabled'}>${s[1]} ${s[0]} ${s[5]?'❤'+s[5]:'💧'+s[2]}${lock?' 🔒Lv3':''}<br><small>${s[4]}</small></button>`)});
@@ -819,8 +820,8 @@ const tribPop=window.tribPop=()=>{const p=G.p[0],pd=G.pend,c=p.hand[pd.hi];if(!c
  o.onclick=e=>{const b=e.target.closest('button'),t=e.target.closest('.tr');if(t){const i=+t.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);draw();return}if(!b||b.disabled)return;o.remove();if(b.dataset.a=='ok'){G.pend.tr=[...sel];okT()}else{G.pend=null;R()}};draw();document.body.appendChild(o)};
 // ---- Popup มอนบนสนาม ----
 const monPop=(m,i,own)=>{const c=m.c,p=G.p[0],ks=X.skl(c),can=own&&G.t==0&&!G.over&&m.ha<maxA(m),o=document.createElement('div');o.id='pm';const bs=[];
- if(own){bs.push(`<button class="b g" data-a="atk" ${can&&G.n>1?'':'disabled'}>⚔ โจมตี${G.p[1].mon.length?'':' (ตรงที่ LP)'}</button>`);ks.forEach((id,k)=>{const s=X.SK2[id],lock=k==1&&(m.lv||1)<3,ok=can&&p.mana>=s[2]&&!lock&&(s[3]!='e'||G.p[1].mon.length);bs.push(`<button class="b" data-a="${k}" ${ok?'':'disabled'}>${s[1]} ${s[0]} ${s[5]?'❤'+s[5]:'💧'+s[2]}${lock?' 🔒Lv3':''}</button>`)})}
- o.innerHTML=`<div class="pmc">${bigHTML(c,{a:A(m,own?0:1),d:D(m,own?0:1),hp:m.hp,h:c.h,lv:c.r>=3?(m.lv||1):0})}${own&&!can?`<div class="wy">${G.n==1?'เทิร์นแรกโจมตีไม่ได้':'ตัวนี้ทำแอ็กชันไม่ได้ตอนนี้'}</div>`:''}<div class="acts">${bs.join('')}<button class="b r" data-a="x">ปิด</button></div></div>`;
+ if(own){bs.push(`<button class="b g" data-a="atk" ${can&&G.n>1?'':'disabled'}>⚔ โจมตี${G.p[1].mon.length?'':' (ตรงที่ LP)'}</button>`);ks.forEach((id,k)=>{const s=X.SK2[id],lock=k==1&&(m.lv||1)<3,ok=can&&p.mana>=s[2]&&!lock&&(s[3]!='e'||G.p[1].mon.length);bs.push(`<button class="b" data-a="${k}" ${ok?'':'disabled'}>${s[1]} ${s[0]} ${s[5]?'❤'+s[5]:'💧'+s[2]}${lock?' 🔒Lv3':''}${s[5]&&m.hp<=s[5]?'<br><small>⚠ HP ไม่พอ ใช้แล้วมอนตัวนี้ตาย</small>':''}</button>`)})}
+ o.innerHTML=`<div class="pmc">${bigHTML(c,{a:A(m,own?0:1),d:D(m,own?0:1),hp:m.hp,h:c.h,lv:c.r>=3?(m.lv||1):0})}${own&&!can?`<div class="wy">${G.n==1?'เทิร์นแรกโจมตีไม่ได้':'ตัวนี้ทำแอ็กชันไม่ได้ตอนนี้'}</div>`:''}${window.rageUp(m)?`<div class="wy rg">คลั่ง: เสีย HP ${c.h-m.hp} → ATK +${window.rageUp(m)} (รวม ${A(m,own?0:1)})</div>`:''}<div class="acts">${bs.join('')}<button class="b r" data-a="x">ปิด</button></div></div>`;
  o.onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target===o)o.remove();return}if(b.disabled)return;const a=b.dataset.a;o.remove();if(a=='x')return;if(a=='atk'){G.sel=i;G.sk=null;return R()}const k=+a,s=X.SK2[ks[k]];if(s[3]=='e'){G.sel=i;G.sk={i,k};R();tst('เลือกเป้าหมาย','#9cf')}else{X.useSk(0,i,k);R()}};tilt(o);document.body.appendChild(o);if(c.r==3&&window.SFX)SFX.spell()};
 const _clk=clk;clk=function(own,i){if(G.over)return;if(own){if(G.pend)return;const m=G.p[0].mon[i];if(m)monPop(m,i,1);return}if(G.t==0&&G.sel!=null)return _clk(own,i);const m=G.p[1].mon[i];if(m)monPop(m,i,0)};
 const _R8=R;R=function(){if(G&&!G.over&&G.t==0&&G.sel!=null&&!G.sk&&G.p[1].mon.length==0){const s=G.sel;G.sel=null;attack(0,s,-1)}_R8();if(G&&G.pend&&!document.querySelector('.tp'))tribPop()};
@@ -871,7 +872,7 @@ window.introSkip=()=>{tm.forEach(clearTimeout);go(stp+1)};it.onpointerdown=()=>{
 // ===== v6: PVP เร็วขึ้น (long-poll + คิวเล่นซ้ำ) + ประกาศเทิร์น + เวทใหม่ 20 ใบ =====
 (()=>{
 const X=window.X,cost=X.cost,sl=ms=>new Promise(r=>setTimeout(r,ms)),cap6=p=>100+(p.capb||0),CB={cap1:20,cap2:30,cap3:50},CONTX=['cap1','cap2','cap3'];
-Object.assign(X.MCOST,{smite:35,smite2:20,purge:25,duel:15,underdog:20,revenge:30,lastbreath:10,mfull:0,mfull2:0,cap1:15,cap2:20,cap3:30,mega1:100,mega2:120,mega3:150});
+Object.assign(X.MCOST,{smite:35,smite2:20,purge:25,duel:30,underdog:20,revenge:30,lastbreath:10,mfull:0,mfull2:0,cap1:15,cap2:20,cap3:30,mega1:100,mega2:120,mega3:150});
 `พิพากษาสวรรค์|⚖️|smite|0|3
 เนตรสังหาร|👁️|smite2|0|2
 ลอบกัดเงา|🌑|smite2|0|1
@@ -1127,7 +1128,7 @@ const _R10=R;R=function(){_R10();if(!G)return;[[0,1],[1,0]].forEach(([pi,own])=>
 const X=window.X,cost=X.cost,cap6=p=>100+(p.capb||0),mine=(p,n)=>Math.min(p.max,p.hp+n);
 RN.push('Great Legend');RC.push('#ff3df0');
 const toast=(t,c)=>{const d=document.createElement('div');d.className='pp';d.textContent=t;d.style.color=c||'#ffd23f';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)};
-Object.assign(EN,{rage:'คลั่ง: เลือดยิ่งลด ATK ยิ่งเพิ่ม',bomb:'ตายแล้วระเบิดใส่มอนศัตรูทุกตัว ',will:'ตายแล้วฟื้น LP เจ้าของ ',reborn:'คืนชีพ 1 ครั้ง (HP 40%)',greed:'ตะกละ: เราเสีย LP ต้นเทิร์น ',thief:'ต้นเทิร์นขโมยมานาศัตรู '});
+Object.assign(EN,{rage:'คลั่ง: เสีย HP ทุก 100 ได้ ATK +50',bomb:'ตายแล้วระเบิดใส่มอนศัตรูทุกตัว ',will:'ตายแล้วฟื้น LP เจ้าของ ',reborn:'คืนชีพ 1 ครั้ง (HP 40%)',greed:'ตะกละ: เราเสีย LP ต้นเทิร์น ',thief:'ต้นเทิร์นขโมยมานาศัตรู '});
 // ---------- สกิลดาบสองคม (ใช้ HP ตัวเอง) และสกิลระดับ Great ----------
 Object.assign(X.SK2,{blood1:['โลหิตคลั่ง','🩸',0,'e','ดาเมจ ATK×2 ทะลุ DEF',600],blood2:['พลีชีพระเบิด','💥',0,'s','ดาเมจ 900 ใส่มอนศัตรูทุกตัว',1200],blood3:['กลืนวิญญาณ','👁️',0,'e','ทำลายเป้าหมายที่ HP น้อยกว่าหรือเท่ากับ 2500',800],blood4:['สละเนื้อแลกมานา','🔷',0,'s','ได้มานา +35',700],blood5:['คลั่งสงคราม','⚔️',0,'s','ATK ตัวเอง +1200 เทิร์นนี้ (ไม่เสียแอ็กชัน)',500],
  gnova:['วันพิพากษา','🌟',40,'s','ทำลายมอนศัตรูทุกตัวที่ไม่เกิน 3★'],gtime:['หยุดเวลา','⏳',35,'s','มอนศัตรูทุกตัวทำแอ็กชันไม่ได้ในเทิร์นหน้า'],gsoul:['ดูดวิญญาณ','💫',30,'s','LP ศัตรู −1500 · LP เรา +1500']});
@@ -1203,7 +1204,6 @@ window.xwhy=c=>{if(c.t=='s'&&D10[c.k]){const p=G.p[0];if(p.lock>0||p.seal)return
 window.onDeath=(pi,m)=>{const p=G.p[pi],o=G.p[1-pi],b=fv(m.c,'bomb'),w=fv(m.c,'will');if(b){o.mon.forEach(x=>x.hp-=b);lg(`💥 ${m.c.n} ระเบิด ${b}`)}if(w)p.hp=mine(p,w);
  if(fv(m.c,'reborn')&&!m.re&&p.mon.length<G.Z){m.re=1;m.hp=Math.round(m.c.h*.4);m.ha=9;p.mon.push(m);lg(`✨ ${m.c.n} คืนชีพ!`)}if(b&&o.mon.some(x=>x.hp<=0))clean()};
 const _su=summon;summon=function(i,hi,tr){if(G.p[i].nosum>0)return false;return _su(i,hi,tr)};
-const _at=attack;attack=function(i,ai,ti){const a=G.p[i].mon[ai];if(!a||!fv(a.c,'rage'))return _at(i,ai,ti);const up=Math.round(Math.max(0,a.c.h-a.hp)/2);a.c={...a.c,a:a.c.a+up};const r=_at(i,ai,ti);a.c={...a.c,a:a.c.a-up};return r};
 const _ts=turnStart;turnStart=function(i){_ts(i);const p=G.p[G.t],o=G.p[1-G.t];if(G.over)return;if(p.nosum>0)p.nosum--;if(p.noreg){p.noreg=0;p.mana=Math.max(0,p.mana-10-(p.mreg||0))}
  p.mon.forEach(m=>{const g=fv(m.c,'greed'),t=fv(m.c,'thief');if(g)p.hp-=g;if(t){const s=Math.min(t,o.mana||0);o.mana-=s;p.mana=Math.min(cap6(p),p.mana+s)}});if(!chk())R()};
 // ---------- กองการ์ด + เอฟเฟกต์จั่ว ----------

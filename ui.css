@@ -209,3 +209,10 @@ body .menu .prof{align-self:end;margin-bottom:4px}
 /* ปุ่มและโลโก้จากรูป (ทำงานเมื่อมีไฟล์ใน assets/ui) */
 body.ui-logo .ttl-logo{background:var(--logo) center/contain no-repeat!important;color:transparent!important;text-shadow:none!important;border:0!important;box-shadow:none!important;padding:0!important;width:min(460px,100%);aspect-ratio:var(--logo-r);font-size:0!important}
 body.ui-logo .ttl-logo::before,body.ui-logo .ttl-logo::after{display:none!important}
+
+/* มือที่มีการ์ดเยอะ: จัดกลางเมื่อพอดี และเลื่อนเห็นใบซ้ายสุดได้บนเบราว์เซอร์ทุกรุ่น (ไม่พึ่ง safe center) */
+.bt .dock>.hand{justify-content:flex-start!important}
+.bt .dock>.hand>:first-child{margin-left:auto!important}
+.bt .dock>.hand>:last-child{margin-right:auto!important}
+body .cd .badge.rg{position:absolute;left:4%;right:4%;top:50%;bottom:auto;height:auto;margin:0;transform:none;z-index:4;background:#a01810;border:1px solid #ffb060;border-radius:3px;color:#fff;font-size:10px;line-height:1.5;text-align:center;white-space:nowrap}
+.wy.rg{color:#ffb060}
