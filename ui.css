@@ -195,3 +195,17 @@ body .cd.full .ud{left:13%;right:13%;top:calc(var(--pt)*1%);height:calc(var(--ph
 body .cd.full .cost{left:5%;top:calc(var(--nc)*1% - 6%)}
 body .cd.uc.full.loading,.big5.full.loading{background:#26282e!important;box-shadow:inset 0 0 0 3px #8a7a50,inset 0 0 0 6px #14151a!important;border-radius:6px}
 body .cd.full .uhp{height:3.2%;top:calc(var(--sc)*1% - 6.6%)}
+
+/* โปรไฟล์ผู้เล่นมุมล่างซ้าย */
+body .menu .prof{align-self:end;margin-bottom:4px}
+/* เครื่องจอสัมผัส/มือถือ: ปิดเอฟเฟกต์ที่ GPU บางรุ่นวาดเพี้ยนเป็นเงาดำ */
+@media (pointer:coarse),(max-width:1000px){
+ body *,body *::before,body *::after{mix-blend-mode:normal!important;backdrop-filter:none!important;filter:none!important;content-visibility:visible!important}
+ body #app.shk{animation:none!important}
+ body[data-scr]{background-attachment:scroll!important}
+ body .gbtn.gpf,body .b.gpf{box-shadow:0 0 0 3px #fff,0 0 12px 4px #6cf!important}
+ body #app .b:disabled,body .gbtn:disabled,body #pm .b:disabled{opacity:.5}
+}
+/* ปุ่มและโลโก้จากรูป (ทำงานเมื่อมีไฟล์ใน assets/ui) */
+body.ui-logo .ttl-logo{background:var(--logo) center/contain no-repeat!important;color:transparent!important;text-shadow:none!important;border:0!important;box-shadow:none!important;padding:0!important;width:min(460px,100%);aspect-ratio:var(--logo-r);font-size:0!important}
+body.ui-logo .ttl-logo::before,body.ui-logo .ttl-logo::after{display:none!important}

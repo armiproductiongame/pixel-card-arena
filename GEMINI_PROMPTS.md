@@ -1279,3 +1279,23 @@ Background: pure solid black (#000000) everywhere. No grid lines, no borders, no
 
 ## เพลง (ไม่บังคับ)
 วางไฟล์ assets/music/menu.mp3 และ assets/music/battle.mp3 เกมจะเล่นแทนเพลงสังเคราะห์ (ใช้เฉพาะเพลงที่คุณมีสิทธิ์ใช้)
+
+## ปุ่มและโลโก้ (วางใน assets/ui/)
+
+### assets/ui/buttons.png
+```
+Create a game UI sheet with exactly 3 empty button plates stacked vertically, 16-bit dark fantasy pixel art, high detail.
+Each plate is a wide rectangle with an aspect ratio of 4:1, all three the same size and shape, with large equal gaps between them and margin around the edges.
+Top plate: deep crimson red stone with an ornate gold frame. Middle plate: royal sapphire blue with the same gold frame. Bottom plate: dark charcoal purple stone with an aged bronze-gold frame.
+Frame style: thin and elegant, small corner rivets and gems only in the four corners; the top, bottom and side edges are straight and uniform so the plate can be stretched; the centre is flat and dark enough for white text.
+Background: pure solid chroma green (#00FF00) everywhere outside the plates.
+No text, no letters, no icons, no drop shadows, no glow outside the plates, no green inside the plates. Flat front view.
+```
+
+### assets/ui/logo.png
+```
+Game logo for a dark fantasy card game, 16-bit pixel art, high detail.
+Text, spelled exactly: "PIXEL CARD ARENA", arranged in two lines: "PIXEL CARD" on top (smaller) and "ARENA" below (very large).
+Bold chiselled golden metal letters with a dark outline, crimson inner shading, two crossed swords behind the text and a fan of three glowing cards above it, subtle ember sparks touching the letters.
+Background: pure solid chroma green (#00FF00) everywhere. No green in the logo, no frame, no panel, no other words. Centred with a small margin.
+```

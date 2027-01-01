@@ -170,3 +170,17 @@ new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attr
 /* กันตัวหนังสือล้นการ์ดเล็กบนมือถือบางรุ่นที่บังคับขนาดฟอนต์ขั้นต่ำ */
 (()=>{const fit=()=>document.querySelectorAll('.cd.full .us').forEach(u=>{u.style.transform='';const need=[...u.children].reduce((a,b)=>a+b.scrollWidth,0),have=u.clientWidth*.94;if(have&&need>have)u.style.transform=`scale(${have/need})`});
 let q=0;const go=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;fit()})};new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',go)})();
+
+/* ปุ่มและโลโก้จากรูป: assets/ui/buttons.png (ปุ่มแดง, น้ำเงิน, ม่วง เรียงบนลงล่าง) และ assets/ui/logo.png พื้นหลังเขียวล้วน */
+(()=>{const load=(n,ok)=>{const i=new Image();i.onload=()=>{try{ok(i)}catch(e){}};i.src=`assets/ui/${n}.png`};
+const key=i=>{const w=Math.min(1200,i.naturalWidth),h=Math.round(i.naturalHeight*w/i.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(i,0,0,w,h);
+ const d=x.getImageData(0,0,w,h),a=d.data;for(let p=0;p<a.length;p+=4){const r=a[p],g=a[p+1],b=a[p+2];if(g>90&&g>r*1.4&&g>b*1.4)a[p+3]=0}x.putImageData(d,0,0);return{c,a,w,h}};
+const cut=({c,a,w},y0,y1)=>{let l=w,r=0,t=y1,b=y0;for(let y=y0;y<y1;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>40){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y}
+ const o=document.createElement('canvas');o.width=r-l+1;o.height=b-t+1;o.getContext('2d').drawImage(c,l,t,o.width,o.height,0,0,o.width,o.height);return o};
+load('logo',i=>{const k=key(i),o=cut(k,0,k.h);document.body.style.setProperty('--logo',`url(${o.toDataURL()})`);document.body.style.setProperty('--logo-r',o.width/o.height);document.body.classList.add('ui-logo')});
+load('buttons',i=>{const k=key(i),bands=[];let s=-1;for(let y=0;y<=k.h;y++){let n=0;if(y<k.h)for(let x=0;x<k.w;x+=2)if(k.a[(y*k.w+x)*4+3]>40)n++;if(n>k.w*.06){if(s<0)s=y}else if(s>=0){if(y-s>30)bands.push([s,y]);s=-1}}
+ if(bands.length<3)return;
+ const css=bands.slice(0,3).map(([a,b],j)=>{const o=cut(k,a,b),sl=Math.round(o.height*.36),sel=[
+  'body #app .b.r,body .gbtn.red,body #pm .b.r,body #ob .b.r','body #app .b.g,body .gbtn.big,body #pm .b.g,body #ob .b.g','body #app .b,body .gbtn,body #pm .b,body #ob .b'][j];
+  return[j,`${sel}{border-style:solid!important;border-color:transparent!important;border-width:11px 16px!important;border-image:url(${o.toDataURL()}) ${sl} fill / 11px 16px stretch!important;background:none!important;box-shadow:none!important;padding-top:2px!important;padding-bottom:2px!important}`]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('\n');
+ const st=document.createElement('style');st.textContent=css+'\nbody .gbtn.gpf,body .gbtn:hover,body .b.gpf{filter:none;outline:3px solid #8ff!important;outline-offset:1px}';document.head.appendChild(st)})})();

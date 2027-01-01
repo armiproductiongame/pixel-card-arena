@@ -36,4 +36,4 @@ body[data-scr=battle] .dock .b.g{background:linear-gradient(#d0382a,#6a0f0a);fon
 /* sprite art + sprite effects */
 .spr{display:inline-block;width:1.7em;height:1.7em;background-size:500% 500%;image-rendering:pixelated;vertical-align:middle;border-radius:6px}
 .em3 .spr,.pi .spr{width:1.3em;height:1.3em}
-.fxs{position:fixed;width:220px;height:220px;translate:-50% -50%;pointer-events:none;z-index:48;mix-blend-mode:screen;image-rendering:pixelated;background-repeat:no-repeat}
+.fxs{position:fixed;width:220px;height:220px;translate:-50% -50%;pointer-events:none;z-index:48;image-rendering:pixelated;background-repeat:no-repeat}
