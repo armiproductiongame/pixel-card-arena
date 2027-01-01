@@ -216,3 +216,6 @@ body.ui-logo .ttl-logo::before,body.ui-logo .ttl-logo::after{display:none!import
 .bt .dock>.hand>:last-child{margin-right:auto!important}
 body .cd .badge.rg{position:absolute;left:4%;right:4%;top:50%;bottom:auto;height:auto;margin:0;transform:none;z-index:4;background:#a01810;border:1px solid #ffb060;border-radius:3px;color:#fff;font-size:10px;line-height:1.5;text-align:center;white-space:nowrap}
 .wy.rg{color:#ffb060}
+
+.pick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:60vh;overflow-y:auto;margin:8px 0}
+.pick .b{line-height:1.4}

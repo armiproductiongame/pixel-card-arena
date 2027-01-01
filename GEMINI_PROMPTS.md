@@ -1238,6 +1238,81 @@ Artwork for each card, in reading order (names are in Thai, do not write them):
 Cards 10 to 10: same frame with an empty dark art window.
 ```
 
+## ชุดเสริม: มอนใหม่ ลูกน้อง และเวทใหม่ (3 รูป)
+
+### assets/cardart/x_m1.jpg — มอนใหม่ 9 ใบ + ลูกแมงมุม
+```
+Create ONE landscape 16:9 image containing exactly 10 finished trading cards in a perfect grid of 5 columns x 2 rows. The cards touch each other with no margin and no gap, each card is exactly one fifth of the width and one half of the height (portrait).
+Style: beautiful 16-bit pixel art, dark fantasy JRPG, highly detailed, rich colors and dramatic lighting.
+Every card uses the SAME frame and the SAME layout. Frame material: dark iron with amethyst runes. Layout of each card, measured from its top:
+- 3% to 11%: an EMPTY name plate
+- 12% to 17%: a small EMPTY plate for stars
+- 19% to 60%: the artwork window
+- 62% to 71%: three EMPTY stat boxes side by side
+- 73% to 96%: one large EMPTY dark text panel
+IMPORTANT: all plates, boxes and panels are completely blank and flat dark. No text, no letters, no numbers, no stars, no icons anywhere. The game adds them later.
+Artwork for each card, in reading order:
+1. a dark spider queen with glowing violet eyes, sitting on a throne of webs, small spiderlings around her , full body
+2. a wild elder shaman howling, spectral blue wolves forming from mist behind him , full body
+3. a hooded necromancer mage raising skeleton soldiers from green soul fire , full body
+4. an enchantress queen with a third glowing eye, pink hypnotic rings flowing from her fingers , full body
+5. a mimic creature half chest half shapeshifter, its face morphing into a stolen mask , full body
+6. a huge armored guardian planting a giant tower shield into the ground, defiant stance , full body
+7. a scorpion demon with a glowing tail siphoning red energy , full body
+8. a gentle forest shaman woman with antler staff, healing green light and leaves , full body
+9. a nimble raccoon-masked thief holding a stolen playing card with no symbols, moonlit rooftop , full body
+10. a tiny baby spider with big glowing eyes , full body
+```
+
+### assets/cardart/x_m2.jpg — ลูกน้อง 3 ใบ (ช่องที่เหลือเกมไม่ใช้)
+```
+Create ONE landscape 16:9 image containing exactly 10 finished trading cards in a perfect grid of 5 columns x 2 rows. The cards touch each other with no margin and no gap, each card is exactly one fifth of the width and one half of the height (portrait).
+Style: beautiful 16-bit pixel art, dark fantasy JRPG, highly detailed, rich colors and dramatic lighting.
+Every card uses the SAME frame and the SAME layout. Frame material: plain grey stone and iron. Layout of each card, measured from its top:
+- 3% to 11%: an EMPTY name plate
+- 12% to 17%: a small EMPTY plate for stars
+- 19% to 60%: the artwork window
+- 62% to 71%: three EMPTY stat boxes side by side
+- 73% to 96%: one large EMPTY dark text panel
+IMPORTANT: all plates, boxes and panels are completely blank and flat dark. No text, no letters, no numbers, no stars, no icons anywhere. The game adds them later.
+Artwork for each card, in reading order:
+1. a translucent ghostly blue spirit wolf , full body
+2. a small skeleton soldier with rusty sword and cracked shield , full body
+3. a scarecrow straw doll soldier with button eyes on a wooden pole , full body
+4. (spare) any small fantasy creature
+5. (spare) any small fantasy creature
+6. (spare) any small fantasy creature
+7. (spare) any small fantasy creature
+8. (spare) any small fantasy creature
+9. (spare) any small fantasy creature
+10. (spare) any small fantasy creature
+```
+
+### assets/cardart/x_s1.jpg — เวทใหม่ 9 ใบ
+```
+Create ONE landscape 16:9 image containing exactly 10 finished trading cards in a perfect grid of 5 columns x 2 rows. The cards touch each other with no margin and no gap, each card is exactly one fifth of the width and one half of the height (portrait).
+Style: beautiful 16-bit pixel art, dark fantasy JRPG, highly detailed, rich colors and dramatic lighting.
+Every card uses the SAME frame and the SAME layout. Frame material: blue arcane metal with stars. Layout of each card, measured from its top:
+- 3% to 11%: an EMPTY name plate
+- 12% to 17%: a small EMPTY plate for stars
+- 19% to 60%: the artwork window
+- 62% to 71%: one EMPTY banner
+- 73% to 96%: one large EMPTY dark text panel
+- a round EMPTY gem socket overlapping the top-left corner
+IMPORTANT: all plates, boxes and panels are completely blank and flat dark. No text, no letters, no numbers, no stars, no icons anywhere. The game adds them later.
+Artwork for each card, in reading order:
+1. glowing puppet strings tying up a monster silhouette, hypnotic spiral
+2. a royal decree scroll with a wax seal, a monster kneeling to switch sides
+3. whispering green spirits rising from a cracked gravestone, random soul lights
+4. a candle ritual circle summoning a gentle returning spirit
+5. a coffin opening, red life energy flowing from a living warrior into it
+6. a forbidden crimson tome breaking its chains, a colossal shadow rising
+7. two mirrored worlds flipped upside down, a sword turning into a shield
+8. a whirlwind lifting a monster off the battlefield into the sky
+9. two straw scarecrow soldiers standing guard in a wheat field at dusk
+10. (spare) a swirl of arcane light
+```
+
 ## 4. หีบกาชา → assets/chest/ชื่อ.png
 
 ### assets/chest/wood.png

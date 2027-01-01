@@ -314,8 +314,9 @@ function attack(i,ai,ti){const p=G.p[i],o=G.p[1-i],a=p.mon[ai];if(!a||a.ha>=maxA
   if(av<dv){a.hp-=dv-av;lg(`${a.c.n}(${av}) โจมตี ${t.c.n}(DEF ${dv}) ไม่เข้า! เสีย ${dv-av}`)}
   else{const dm=av-dv;t.hp-=dm;lg(`${a.c.n} ตี ${t.c.n} ${dm}`);if(fv(a.c,'drain'))p.hp=Math.min(p.max,p.hp+dm);if(t.hp<0&&fv(a.c,'pierce')){o.hp+=t.hp;lg('  ทะลุ '+(-t.hp))}}}
  clean();chk();return true}
-function fin(w){G.over=1;const g=[100,250,500,800][G.diff],x=[30,80,200,350][G.diff];const og=lv(U.exp);
- if(w){U.gold+=g;U.exp+=x;U.w++}else{U.gold+=20;U.exp+=10;U.l++}save();G.res={w,g:w?g:20,x:w?x:10,up:lv(U.exp)>og};R();return 1}
+function fin(w){G.over=1;let g=[100,250,500,800][G.diff],x=[30,80,200,350][G.diff],lg_=20,lx=10;const og=lv(U.exp);
+ if(G.pvp){const full=G.n>=6;g=full?900:100;x=full?350:30;if(full&&!G.sur){lg_=250;lx=100}}
+ if(w){U.gold+=g;U.exp+=x;U.w++}else{U.gold+=lg_;U.exp+=lx;U.l++}save();G.res={w,g:w?g:lg_,x:w?x:lx,up:lv(U.exp)>og};R();return 1}
 // ---------- bot ----------
 function bot(){if(G.over||G.t!=1)return;const p=G.p[1],o=G.p[0],d=G.diff;let did=0;
  if(!G.sum){const ms=p.hand.map((c,i)=>({c,i})).filter(x=>x.c.t=='m');const opts=[];
@@ -769,7 +770,7 @@ const twEnd=w=>{const f=G.tw,t=TWR(),g=G.res,bs=f%10==0,mi=f%5==0;
 const au=()=>({n:UN,p:U.pw}),dk40=()=>{const d=U.decks&&U.decks[U.act||0];if(d&&d.c.length==40)return[...d.c];let ids=[];for(const k in U.col)for(let n=0;n<Math.min(U.col[k],[2,2,2,1,1][BY[k].r]);n++)ids.push(k);return shuf(ids).slice(0,40)};
 let pt=0,PVW=0;const stopP=()=>{clearInterval(pt);pt=0;PVW++};
 window.pvpUI=()=>{if(!window.RQ)return alert('PVP ต้องเล่นผ่านเกมที่เชื่อม Google Sheet (Apps Script) ครับ');stopP();
- $('#app').innerHTML=`<div class="tabs"><h1>PVP</h1></div><div class="box tabs"><h2>สร้างห้อง</h2><select id="ph" class="big"><option>5000</option><option>10000</option><option>15000</option><option>20000</option></select><select id="pz" class="big"><option value="3">3 ช่อง</option><option value="4">4 ช่อง</option></select><button class="b g mb" onclick="pvCreate()">🏰 สร้างห้อง</button></div><div class="box tabs"><h2>เข้าห้อง</h2><input id="pc" placeholder="รหัสห้อง" maxlength="5" style="text-transform:uppercase;text-align:center;font-size:22px;letter-spacing:6px"><button class="b mb" onclick="pvJoin()">🚪 เข้าร่วม</button></div><div id="pmsg" class="mut tabs"></div><button class="b mb" onclick="menu()">◀ กลับ</button>`};
+ $('#app').innerHTML=`<div class="tabs"><h1>PVP</h1></div><div class="box tabs"><div class="mut">ชนะ 900💰 350EXP · แพ้ 250💰 100EXP (ดวลถึงเทิร์น 6 ขึ้นไป)</div><h2>สร้างห้อง</h2><select id="ph" class="big"><option>5000</option><option>10000</option><option>15000</option><option>20000</option></select><select id="pz" class="big"><option value="3">3 ช่อง</option><option value="4">4 ช่อง</option></select><button class="b g mb" onclick="pvCreate()">🏰 สร้างห้อง</button></div><div class="box tabs"><h2>เข้าห้อง</h2><input id="pc" placeholder="รหัสห้อง" maxlength="5" style="text-transform:uppercase;text-align:center;font-size:22px;letter-spacing:6px"><button class="b mb" onclick="pvJoin()">🚪 เข้าร่วม</button></div><div id="pmsg" class="mut tabs"></div><button class="b mb" onclick="menu()">◀ กลับ</button>`};
 window.pvCreate=async()=>{const hp=+$('#ph').value,z=+$('#pz').value;try{const r=await RQ({a:'rnew',...au(),hp,z,deck:dk40()});if(r.err)return alert(r.err);
   $('#app').innerHTML=`<div class="tabs"><h1>ROOM</h1><div class="mut">ส่งรหัสนี้ให้เพื่อน</div><div class="pcode">${r.code}</div><div class="mut">กำลังรอคู่ต่อสู้... · LP ${hp} · ${z} ช่อง</div><button class="b r mb" onclick="stopPvp();pvpUI()">ยกเลิก</button></div>`;
   const code=r.code;stopP();(async()=>{const kk=++PVW;while(PVW==kk){try{const q=await RQ({a:'rpoll',n:UN,code,who:'h',since:0,wj:1,maxms:5000});if(PVW!=kk)return;if(q.err){await sl(1500);continue}if(q.g&&q.gd){pvStart(code,{...q.room},1,q.g);return}}catch(e){await sl(1200)}}})()}catch(e){alert('เชื่อมต่อไม่ได้: '+e)}};
@@ -780,7 +781,7 @@ const pvStart=(code,room,host,opn)=>{const seed=room.seed,hd=ord(room.hd,seed),g
   start();h.remove();window.PVG=0;G.pvp=1;G.opn=opn;lg('⚔️ PVP กับ '+opn);R();stopP();window.PVL&&PVL()};
 const send=a=>window.pvSend&&pvSend(a);
 window.PVS=(i,mi,k,ti)=>{if(i==0&&window.PV)send({t:'k',mi,k,ti})};
-const doAct=a=>{switch(a.t){case's':summon(1,a.hi,a.tr);break;case'c':castS(1,a.hi);break;case'a':attack(1,a.ai,a.ti);break;case'k':X.useSk(1,a.mi,a.k,a.ti);break;case'e':turnStart(0);break;case'x':G.sur=0;fin(1)}if(!G.over||a.t=='x')R()};
+const doAct=a=>{switch(a.t){case's':summon(1,a.hi,a.tr);break;case'c':G.pk=a.pk;castS(1,a.hi);break;case'a':attack(1,a.ai,a.ti);break;case'k':X.useSk(1,a.mi,a.k,a.ti);break;case'e':turnStart(0);break;case'x':G.sur=0;fin(1)}if(!G.over||a.t=='x')R()};
 const poll=async()=>{if(!window.PV||!G||G.over)return;try{const r=await RQ({a:'rpoll',...au(),code:PV.code,who:PV.host?'h':'g',since:PV.since});if(r.err)return;
   for(const x of r.log){if(x.n<=PV.since)continue;PV.since=x.n;doAct(x.a)}PV.idle=r.ob>45000?PV.idle+1:0;if(PV.idle==3&&!G.over)pop2('📡','คู่ต่อสู้หลุดการเชื่อมต่อ','รอแล้วไม่กลับมา รับชัยชนะได้',[['รับชัยชนะ','g',()=>{if(!G.over)fin(1)}],['รอต่อ','',()=>{PV.idle=0}]])}catch(e){}};
 window.pvPoll=poll;
@@ -936,7 +937,7 @@ const _t6=turnStart;turnStart=function(i){const was=G&&G.n>0?G.t:-1,p=G&&G.p?G.p
  if(G.n>2&&!G.over&&q.hp<o.hp*.5){q.mana=Math.min(cap6(q),q.mana+5);lg('⚖️ ฝั่งที่เสียเปรียบได้มานา +5');R()}};
 // ---- PVP: long-poll + คิวเล่นซ้ำแอ็กชันคู่ต่อสู้ ----
 window.pvSend=a=>{const P=window.PV;if(!P)return;P.out=P.out||[];P.out.push(a);if(P.busy)return;(async()=>{P.busy=1;let tries=0;while(P.out.length){const acts=P.out.splice(0);try{await RQ({a:'rsend',n:UN,code:P.code,who:P.host?'h':'g',acts});tries=0}catch(e){if(++tries>5)break;P.out.unshift(...acts);await sl(400)}}P.busy=0})()};
-const apply=a=>{switch(a.t){case's':summon(1,a.hi,a.tr);break;case'c':castS(1,a.hi);break;case'a':attack(1,a.ai,a.ti);break;case'k':X.useSk(1,a.mi,a.k,a.ti);break;case'e':turnStart(0);break;case'x':G.sur=0;fin(1)}if(!G.over||a.t=='x')R()};
+const apply=a=>{switch(a.t){case's':summon(1,a.hi,a.tr);break;case'c':G.pk=a.pk;castS(1,a.hi);break;case'a':attack(1,a.ai,a.ti);break;case'k':X.useSk(1,a.mi,a.k,a.ti);break;case'e':turnStart(0);break;case'x':G.sur=0;fin(1)}if(!G.over||a.t=='x')R()};
 const DLY={s:850,c:2400,a:1000,k:1000,e:300,x:0};
 window.PVL=()=>{const P=window.PV;if(!P||P.lp||window.PVFAST)return;P.lp=1;P.aq=[];P.idle=0;
  const drain=async()=>{if(P.dr)return;P.dr=1;while(P.aq.length&&window.PV===P&&!G.over){const a=P.aq.shift();apply(a);await sl(DLY[a.t]||600)}P.dr=0};
@@ -963,7 +964,7 @@ const sumScore=l=>{const m={};l.forEach(c=>{m[c.ai]=Math.max(m[c.ai]==null?-1e9:
 // โจมตี: ไม่มีการสวนกลับ จึงตีทุกครั้งที่ได้ดาเมจ แต่เลือกคู่ที่คุ้มที่สุด (ฆ่าได้ > ดาเมจสูง > ภัยคุกคามสูง)
 const atkC=(p,o,buf=0)=>{const out=[];p.mon.forEach((a,ai)=>{if(a.ha>=maxA(a)||G.n<2)return;const av=AM(a)+buf;
  if(!o.mon.length){out.push({t:'a',ai,ti:-1,sc:62+av/40+(av>=o.hp?900:0)});return}
- o.mon.forEach((t,ti)=>{const dm=av-DE(t);if(dm<=0)return;const kill=dm>=t.hp,th=fv(t.c,'thorn');let sc=12+(kill?40+thr(t)*2+mv(t)*.5-Math.max(0,dm-t.hp)/120:dm/t.hp*25+thr(t)*.3+dm/400);
+ o.mon.forEach((t,ti)=>{if(window.blockTaunt&&blockTaunt(o,t))return;const dm=av-DE(t);if(dm<=0)return;const kill=dm>=t.hp,th=fv(t.c,'thorn');let sc=12+(kill?40+thr(t)*2+mv(t)*.5-Math.max(0,dm-t.hp)/120:dm/t.hp*25+thr(t)*.3+dm/400);
   if(th>=a.hp)sc-=90;else sc-=th/60;if(kill&&a.c.r==3&&(a.lv||1)<3)sc+=14;if(fv(a.c,'drain'))sc+=dm/200;if(kill&&fv(a.c,'pierce'))sc+=Math.max(0,dm-t.hp)/150;out.push({t:'a',ai,ti,sc})})});return out};
 const lethal=(p,o)=>{const at=[];p.mon.forEach(a=>{if(G.n<2)return;for(let k=a.ha;k<maxA(a);k++)at.push(AM(a))});at.sort((x,y)=>x-y);
  for(const t of [...o.mon].sort((x,y)=>x.hp-y.hp)){const j=at.findIndex(av=>av-DE(t)>=t.hp);if(j<0)return false;at.splice(j,1)}
@@ -1008,7 +1009,8 @@ const spC=(p,o)=>{const out=[],L=lvl();if(p.lock>0||p.seal)return out;const eTot
    case'duel':{const t=topE(o.mon),w=[...p.mon].sort((a,b)=>a.c.a-b.c.a)[0];if(t&&w){const n=mv(t)-mv(w);sc=n>8?n:0}break}
    case'mega1':sc=(L>=2&&p.hp>1500&&(o.mon.length>=2||o.hp<=800))?o.mon.length*12+(o.hp<=800?900:0):0;break;
    case'mega2':sc=(L>=2&&o.mon.filter(t=>t.c.s<=2).length>=2)?o.mon.length*14:0;break;
-   case'mega3':{const n=o.mon.reduce((a,m)=>a+mv(m),0)-p.mon.reduce((a,m)=>a+mv(m),0);sc=(L>=3&&n>30&&p.hp>3500)?n*.6:0;break}}
+   case'mega3':{const n=o.mon.reduce((a,m)=>a+mv(m),0)-p.mon.reduce((a,m)=>a+mv(m),0);sc=(L>=3&&n>30&&p.hp>3500)?n*.6:0;break}
+   default:if(window.XAI)sc=XAI(c,p,o,ME())}
   if(sc>0)sc-=cc*.12;if(sc>0)out.push({t:'c',hi,sc,late})});return out};
 // อัญเชิญ: เลือกตัวที่คุ้มที่สุด สังเวยมอนที่ทำงานไปแล้ว/เลือดน้อยก่อน ยอมอัปเกรดเมื่อได้มากกว่าเสีย
 const sumC=(p,o,AT)=>{if(G.sum)return[];const out=[],Z=G.Z,L=lvl(),me=ME(),eTot=o.mon.reduce((a,t)=>a+AE(t)*maxA(t),0),urgent=p.hp<=eTot*1.2&&p.mon.length<=1,press=Math.max(0,p.hand.length-5)*1.5+(p.mana>=70?2:0);
@@ -1034,7 +1036,7 @@ bot=function(){if(window.PV||!G||G.over||G.t!=1)return;G.bs=(G.bs||0)+1;const a=
  if(a){const ok=run(a);if(ok)G.bf=new Set();R();setTimeout(bot,ok?(a.t=='a'||a.t=='k'?900:750):60)}else{G.bs=0;G.bf=null;turnStart(0)}};
 window.AI={plan,lethal,mv,cv,turn:me=>{window.AIME=me;let g=0;try{while(!G.over&&g++<80){const a=plan();if(!a)break;if(run(a))G.bf=new Set()}}finally{window.AIME=null;G.bf=null}if(!G.over){if(me==1)turnStart(0);else endTurn()}}};
 // ---- บอส: ตัวเลือกความยาก + เด็คของบอส + LP +25% ----
-const _t7=setup;setup=function(){_t7();const s=$('#df');if(s)s.insertAdjacentHTML('beforeend','<option value="3">บอส 👑 — 800💰 350EXP (LP +25%)</option>')};
+const _t7=setup;setup=function(){_t7();const s=$('#df');if(s)s.insertAdjacentHTML('beforeend','<option value="3">บอส 👑 — 800💰 350EXP (LP ×1.25 · 3 ร่าง)</option>')};
 const _d7=deckOf;deckOf=function(own,diff){if(!own&&diff==3&&!window.TW&&!window.PV){const L=M.filter(c=>c.r==3&&c.s>=2),m2=M.filter(c=>c.s==2),m1=M.filter(c=>c.s==1&&c.r<=1),
   sp=S.filter(c=>c.r>=1&&c.r<=3&&!['sanct','well1','well3','mfull','mfull2','cap1','cap2','cap3','mega1','mega2','mega3','duel','purge','lastbreath','s1x3','bpact','sacd','equal','redraw','bliz','laststand','mgain'].includes(c.k));
   const ids=shuf([...Array(6)].map(()=>pick(L).id).concat([...Array(8)].map(()=>pick(m1).id),[...Array(10)].map(()=>pick(m2).id),[...Array(16)].map(()=>pick(sp).id)));
@@ -1242,4 +1244,4 @@ window.deckUI=(di=U.act||0)=>{di=+di;const y=window.scrollY||0,D=dks()[di],cnt={
 const enh=()=>document.querySelectorAll('#app select').forEach(s=>{if(!s.options||s.dataset.enh)return;s.dataset.enh=1;s.style.display='none';const g=document.createElement('div');g.className='seg';[...s.options].forEach(o=>{const b=document.createElement('button');b.className='b'+(o.value==s.value?' g':'');b.textContent=o.textContent;b.onclick=()=>{s.value=o.value;[...g.children].forEach(x=>x.classList.toggle('g',x===b))};g.appendChild(b)});s.after(g)});
 const _su2=setup;setup=function(){_su2();enh()};const _pv=window.pvpUI;window.pvpUI=function(){_pv();enh()};
 })();
-</script><script src="pc.js"></script><script src="data/cards.js"></script><script src="data/cardart.js"></script><script src="data/cardlay.js"></script><script src="ui.js"></script></body></html>
+</script><script src="pc.js"></script><script src="data/cards.js"></script><script src="data/cardart.js"></script><script src="data/cardlay.js"></script><script src="exp.js"></script><script src="ui.js"></script></body></html>
