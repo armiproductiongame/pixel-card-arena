@@ -1313,6 +1313,31 @@ Artwork for each card, in reading order:
 10. (spare) a swirl of arcane light
 ```
 
+### assets/cardart/x_s2.jpg — แก้รูปเวทที่ไม่ตรงกับเอฟเฟกต์ 3 ใบ
+```
+Create ONE landscape 16:9 image containing exactly 10 finished trading cards in a perfect grid of 5 columns x 2 rows. The cards touch each other with no margin and no gap, each card is exactly one fifth of the width and one half of the height (portrait).
+Style: beautiful 16-bit pixel art, dark fantasy JRPG, highly detailed, rich colors and dramatic lighting.
+Every card uses the SAME frame and the SAME layout. Frame material: blue arcane metal with stars. Layout of each card, measured from its top:
+- 3% to 11%: an EMPTY name plate
+- 12% to 17%: a small EMPTY plate for stars
+- 19% to 60%: the artwork window
+- 62% to 71%: one EMPTY banner
+- 73% to 96%: one large EMPTY dark text panel
+- a round EMPTY gem socket overlapping the top-left corner
+IMPORTANT: all plates, boxes and panels are completely blank and flat dark. No text, no letters, no numbers, no stars, no icons anywhere. The game adds them later.
+Artwork for each card, in reading order:
+1. a dense cloud of sickly green poison spreading across a forest battlefield, monsters choking inside it, withering plants, no tornado
+2. a starry night sky war: dozens of burning stars falling as meteors onto a fantasy monster army, small beasts vaporizing, larger monsters staggering, pure dark fantasy with no spaceships or machines
+3. a wounded hero on one knee being restored, golden-blue healing light pouring back into his body, a glowing balance of life tipping back to even against a towering enemy shadow
+4. (spare) a swirl of arcane light
+5. (spare) a swirl of arcane light
+6. (spare) a swirl of arcane light
+7. (spare) a swirl of arcane light
+8. (spare) a swirl of arcane light
+9. (spare) a swirl of arcane light
+10. (spare) a swirl of arcane light
+```
+
 ## 4. หีบกาชา → assets/chest/ชื่อ.png
 
 ### assets/chest/wood.png

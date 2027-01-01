@@ -5,19 +5,21 @@ if(window.CARDS)for(const x of [...CARDS.m,...CARDS.s]){const c=BY[x.id];if(c)Ob
 // ---------- รูปการ์ดเต็มใบ (assets/cardart) โหลดเมื่อจำเป็น ----------
 const EL=[[/เพลิง|อัคคี|ไฟ|สุริย|โลกันต์|นรก/,'fire'],[/น้ำแข็ง|หิมะ|ธารา|สมุทร|น้ำ/,'ice'],[/สายฟ้า|พายุ|วายุ/,'storm'],[/พิษ|ป่า|ฟื้น/,'nature'],[/เงา|มืด|มรณะ|อเวจี|มาร|เลือด|คำสาป/,'dark']];
 window.cardElem=c=>(EL.find(e=>e[0].test(c.n))||[0,'arcane'])[1];
-const WHERE={};for(const f in window.CARDART||{})CARDART[f].forEach((k,i)=>WHERE[k]=[f,i]);
+const WHERE={},OLD={};for(const f in window.CARDART||{})CARDART[f].forEach((k,i)=>{if(!k)return;if(WHERE[k])OLD[k]=WHERE[k];WHERE[k]=[f,i]});
 const SH={},EXT=['jpg','png','jpeg','webp'];
 const lay=(f,i)=>{const r=(window.CARDLAY||{})[f];if(!r)return[];const v=r[i>4?1:0];return['--nc','--tc','--sc','--pt','--ph'].map((k,j)=>[k,v[j]])};
 const paint=(el,f,i)=>{el.classList.add('full');el.classList.remove('loading');el.style.setProperty('background-image',`url("${SH[f].url}")`,'important');el.style.setProperty('background-position',`${i%5*25}% ${i>4?100:0}%`,'important');lay(f,i).forEach(([k,v])=>el.style.setProperty(k,v));el.removeAttribute('data-cf')};
 const each=(f,fn)=>document.querySelectorAll(`[data-cf^="${f}|"]`).forEach(fn);
 const need=(f,done)=>{let s=SH[f];if(s){done&&(s.url||s.fail?done():s.q.push(done));return}s=SH[f]={q:done?[done]:[]};
  const end=()=>s.q.splice(0).forEach(x=>x());
- const go=k=>{if(k>=EXT.length){s.fail=1;each(f,el=>{el.classList.remove('full','loading');el.removeAttribute('data-cf')});return end()}
+ const go=k=>{if(k>=EXT.length){s.fail=1;each(f,el=>{const a=el.dataset.alt;if(a){el.removeAttribute('data-alt');el.dataset.cf=a;return hydrate(el)}el.classList.remove('full','loading');el.removeAttribute('data-cf')});return end()}
   const im=new Image(),url=`assets/cardart/${f}.${EXT[k]}`;im.onload=()=>{s.url=url;each(f,el=>paint(el,f,+el.dataset.cf.split('|')[1]));end()};im.onerror=()=>go(k+1);im.src=url};go(0)};
 window.hydrate=root=>{const l=root.querySelectorAll?[...root.querySelectorAll('[data-cf]')]:[];if(root.matches&&root.matches('[data-cf]'))l.push(root);l.forEach(el=>{const[f,i]=el.dataset.cf.split('|');SH[f]&&SH[f].url?paint(el,f,+i):need(f)})};
-const where=(c,lv)=>c.t=='m'?WHERE[lv>1?c.id+'@'+lv:c.id]||WHERE[c.id]:WHERE['s:'+cardElem(c)+':'+c.k];
+// เวทชนิดเดียวกันแต่ไม่มีรูปธาตุนั้น ใช้รูปของชนิดเดียวกันธาตุอื่น · รูปใหม่ที่ยังไม่อัปโหลดจะถอยไปใช้รูปเดิม
+const spellArt=c=>{const k='s:'+cardElem(c)+':'+c.k;let w=WHERE[k];if(!w){const a=Object.keys(WHERE).find(x=>x.startsWith('s:')&&x.endsWith(':'+c.k));return a&&WHERE[a]}if(SH[w[0]]&&SH[w[0]].fail&&OLD[k])w=OLD[k];return w};
+const where=(c,lv)=>c.t=='m'?WHERE[lv>1?c.id+'@'+lv:c.id]||WHERE[c.id]:spellArt(c);
 window.artOf=(c,lv)=>{const w=where(c,lv);if(!w)return{cls:'',attr:''};const[f,i]=w,s=SH[f];if(s&&s.fail)return{cls:'',attr:''};
- return s&&s.url?{cls:'full',attr:`style="background-image:url('${s.url}')!important;background-position:${i%5*25}% ${i>4?100:0}%!important;${lay(f,i).map(([k,v])=>k+':'+v).join(';')}"`}:{cls:'full loading',attr:`data-cf="${f}|${i}"`}};
+ return s&&s.url?{cls:'full',attr:`style="background-image:url('${s.url}')!important;background-position:${i%5*25}% ${i>4?100:0}%!important;${lay(f,i).map(([k,v])=>k+':'+v).join(';')}"`}:{cls:'full loading',attr:`data-cf="${f}|${i}"${c.t=='s'&&OLD['s:'+cardElem(c)+':'+c.k]?` data-alt="${OLD['s:'+cardElem(c)+':'+c.k].join('|')}"`:''}`}};
 // โหลดรูปล่วงหน้าทีละไฟล์ ใบที่กำลังจะได้ใช้ก่อน
 const queue=[];let busy=0;const pump=()=>{if(busy||!queue.length)return;busy=1;need(queue.shift(),()=>{busy=0;setTimeout(pump,60)})};
 window.preload=(ids,first)=>{const fs=[];ids.forEach(id=>{const c=BY[id];if(c)[1,2,3,4].forEach(l=>{const w=where(c,l);if(w&&!SH[w[0]]&&!fs.includes(w[0]))fs.push(w[0])})});
